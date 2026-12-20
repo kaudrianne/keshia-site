@@ -1,0 +1,93 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const trips = await getCollection('trips');
+  return trips.map((t) => ({ params: { id: t.id }, props: { trip: t } }));
+}
+const { trip } = Astro.props;
+const { Content } = await render(trip);
+const d = trip.data;
+const icon = { see: '👀', eat: '🍽️', move: '🚆', rest: '☕' } as const;
+const mapUrl = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+---
+<Base title={d.title} description={d.summary} noindex>
+  <article class="wrap">
+    <a href="/trips" class="back">← All trips</a>
+    <header>
+      <p class="label">{d.emoji} {d.place}{d.who ? ` · ${d.who}` : ''}{d.when ? ` · ${d.when}` : ''}</p>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.summary}</p>
+      <p class="actions">
+        <button type="button" class="btn" id="copy">Copy link</button>
+        <button type="button" class="btn" id="print">Print / save as PDF</button>
+      </p>
+      {d.draft && <p class="draft">Starter plan. Details to confirm before you rely on them.</p>}
+    </header>
+
+    {d.days.map((day) => (
+      <section class="day">
+        <div class="dh"><span class="label">{day.label}</span>{day.title && <h2>{day.title}</h2>}</div>
+        <ol class="stops">
+          {day.stops.map((s) => (
+            <li class={`stop ${s.tag}`}>
+              <span class="ic" aria-hidden="true">{icon[s.tag]}</span>
+              <div>
+                {s.time && <span class="label">{s.time}</span>}
+                <h3><a href={mapUrl(s.map ?? `${s.name} ${d.place}`)} target="_blank" rel="noopener">{s.name}</a></h3>
+                {s.note && <p>{s.note}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+
+    {d.tips.length > 0 && (
+      <section class="card tips">
+        <p class="label">Good to know</p>
+        <ul>{d.tips.map((t) => <li>{t}</li>)}</ul>
+      </section>
+    )}
+    <div class="prose note"><Content /></div>
+  </article>
+</Base>
+
+<script>
+  document.getElementById('copy')?.addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    try { await navigator.clipboard.writeText(location.href); b.textContent = 'Copied ✓'; } catch { b.textContent = location.href; }
+    setTimeout(() => (b.textContent = 'Copy link'), 1800);
+  });
+  document.getElementById('print')?.addEventListener('click', () => window.print());
+</script>
+
+<style>
+  article { padding-top: clamp(32px, 6vw, 64px); padding-bottom: 40px; max-width: 760px; }
+  .back { font-size: .9rem; text-decoration: none; }
+  header { margin: 24px 0 28px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 0; }
+  .draft { margin: 18px 0 0; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--crema) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--crema) 40%, var(--line)); font-size: .9rem; }
+  .day { margin: 36px 0; }
+  .dh h2 { margin: 4px 0 18px; }
+  .stops { list-style: none; margin: 0; padding: 0 0 0 22px; border-left: 2px solid var(--line); display: grid; gap: 22px; }
+  .stop { position: relative; display: grid; grid-template-columns: 34px 1fr; gap: 10px; }
+  .stop::before { content: ''; position: absolute; left: -29px; top: 10px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2.5px solid var(--accent); }
+  .stop.move::before { border-color: var(--line-chi); }
+  .stop.eat::before { border-color: var(--crema); }
+  .stop.rest::before { border-color: var(--ink-soft); }
+  .ic { font-size: 1.4rem; line-height: 1.5; }
+  .stop h3 { margin: 2px 0 2px; }
+  .stop h3 a { color: var(--ink); text-decoration: none; }
+  .stop h3 a:hover { color: var(--accent); text-decoration: underline; }
+  .stop p { margin: 0; color: var(--ink-soft); }
+  .tips ul { margin: 10px 0 0; padding-left: 1.1em; }
+  .tips li { margin-bottom: .4em; }
+  .note { margin-top: 24px; color: var(--ink-soft); font-size: .95rem; }
+  @media print {
+    :global(.nav), :global(footer), .actions, .back { display: none !important; }
+    :global(body) { background: #fff; font-size: 14px; }
+    .stops { gap: 14px; }
+  }
+</style>

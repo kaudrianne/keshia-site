@@ -40,6 +40,8 @@ The first photo in the list is the one on the home page. Delete the placeholder 
 
 **Add a Kopee update.** Open `kopee.md` and add a new `###` heading in the Build log.
 
+**Add a trip itinerary.** Copy `src/content/trips/hallstatt.md`, rename it (the file name becomes the URL, e.g. `/trips/bali-family`), and edit the stops. Each stop has a time, a name, an optional note, and a type (`see`, `eat`, `move`, `rest`). Set `draft: false` once the details are confirmed. Trip pages are hidden from search engines and from the main menu, so share the link directly. Leave out booking numbers, hotel addresses and room details.
+
 ## Embedding the Google Calendar charts
 
 Export each chart from R as its own small file:

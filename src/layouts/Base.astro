@@ -1,5 +1,4 @@
 ---
-import '@fontsource-variable/fraunces';
 import '@fontsource-variable/inter';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
@@ -7,9 +6,10 @@ import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 
-interface Props { title?: string; description?: string; }
+interface Props { title?: string; description?: string; noindex?: boolean; }
 const {
   title = 'Keshia Gunawan',
+  noindex = false,
   description = 'Analyst who turns messy data into decisions. Jakarta → Evanston → New York. Street photographer, home barista, serial restaurant reviewer.',
 } = Astro.props;
 const fullTitle = title === 'Keshia Gunawan' ? title : `${title} · Keshia Gunawan`;
@@ -21,6 +21,7 @@ const fullTitle = title === 'Keshia Gunawan' ? title : `${title} · Keshia Gunaw
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

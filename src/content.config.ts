@@ -53,4 +53,31 @@ const brews = defineCollection({
   }),
 });
 
-export const collections = { projects, photos, brews };
+// Trip itineraries: one Markdown file per trip in src/content/trips/. Copy hallstatt.md to start a new one.
+const trips = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/trips' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    place: z.string(),                          // e.g. "Hallstatt, Austria"
+    who: z.string().optional(),                 // e.g. "Family trip, Dec 2026"
+    when: z.string().optional(),                // free text: "Dec 2026" or "Day trip from Salzburg"
+    emoji: z.string().default('🧭'),
+    draft: z.boolean().default(false),          // shows a "starter plan" banner
+    order: z.number().default(99),
+    days: z.array(z.object({
+      label: z.string(),                        // "Day 1" or "The plan"
+      title: z.string().optional(),
+      stops: z.array(z.object({
+        time: z.string().optional(),            // "Morning", "10:30"
+        name: z.string(),
+        note: z.string().optional(),
+        map: z.string().optional(),             // search text for the map link (defaults to name + place)
+        tag: z.enum(['see', 'eat', 'move', 'rest']).default('see'),
+      })),
+    })),
+    tips: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { projects, photos, brews, trips };
