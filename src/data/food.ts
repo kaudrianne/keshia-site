@@ -16,7 +16,7 @@ export const food = {
     { label: 'Coffee shops', value: 53 },
   ],
   nycSince: 'Aug 2026',
-  nycRestaurants: 31,
+  nycRestaurants: '120+',
   nycCoffeeShops: '30+',
 
   // Your favorites. Replace the TODO entries with real places.

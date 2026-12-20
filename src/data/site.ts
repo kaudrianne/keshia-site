@@ -13,6 +13,6 @@ export const tagline =
 // The coffee line fills itself in from your latest espresso shot.
 export const currently = [
   { emoji: '📷', text: 'Shooting street photos around New York' },
-  { emoji: '🍜', text: 'Eating my way through NYC: 31 restaurants since August' },
+  { emoji: '🍜', text: 'Eating my way through NYC: 120+ places visited since August' },
   { emoji: '📊', text: 'Taking machine learning, data engineering, and R at Columbia' },
 ];
