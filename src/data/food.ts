@@ -1,8 +1,9 @@
 // Food numbers from Beli. Update these whenever you feel like it.
 export const food = {
-  restaurants: 556,
-  cities: 70,
-  cuisines: 119,
+  restaurants: '600+',
+  cities: '74+',
+  cuisines: '120+',
+  breakdownNote: 'Breakdown below is from my first 556 reviews (Nov 2026).',
   byCountry: [
     { label: 'United States', value: 367 },
     { label: 'Indonesia', value: 126 },

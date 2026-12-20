@@ -5,10 +5,19 @@ kind: school
 status: shipped
 year: "2026"
 tools: [Figma, Canva, NotebookLM, Gemini, user testing]
-order: 6
+featured: true
+order: 3
 stats:
   - { value: "3", label: "touchpoints tested" }
   - { value: "4", label: "person team" }
+cover: ./img/nusync-cover.jpg
+tags: [UX & Product, AI]
+glance:
+  - { k: "Course", v: "DSGN 395 Designing with AI, Northwestern, winter 2026" }
+  - { k: "Team", v: "4 designers: Ami Takamatsu, Fai Poungpeth, Keshia Gunawan, Jason Jeong" }
+  - { k: "Method", v: "Three touchpoints (poster, landing page, search) redesigned over three rounds of user testing" }
+  - { k: "Tools", v: "Figma, Canva, NotebookLM, Gemini" }
+  - { k: "Key lesson", v: "People's behavior beat their words: nobody said the poster had too much text, they just skipped it" }
 ---
 
 *Built in Designing with AI (DSGN 395) with Ami Takamatsu, Fai Poungpeth, and Jason Jeong.*
@@ -51,7 +60,17 @@ We designed and tested three touchpoints: how students first hear about it, the 
 
 ## Where we used AI, and where we didn't
 
-The class was about designing *with* AI, so we tracked it. AI helped with research, early brainstorming, storyboarding, synthesizing interview notes, and fast first prototypes. We kept it out of interviews and testing entirely, because AI can't capture a real user's voice or frustration.
+The class was about designing *with* AI, so we tracked it stage by stage.
+
+| Stage | Tools | What AI did | Where we stayed in charge |
+| --- | --- | --- | --- |
+| Research and ideation | Copilot, Canva, ChatGPT, Perplexity | First pass at the landscape and early ideas | Dropped suggestions that were generic |
+| Storyboarding | Krea, Gemini, Nano Banana | Quick visual drafts of the student journey | Fixed the small details it missed |
+| Interview synthesis | NotebookLM, ChatGPT | Structured and summarized notes | Used where output could be checked against what people said |
+| Prototyping | Figma, Canva | Faster first drafts of screens | Real users decided what changed |
+| Interviews and testing | None | n/a | AI can't capture a real user's voice or frustration |
+
+Bias came up too. At one point the AI described a real professor as a Hispanic woman, a guess from its training data rather than a fact. That's why the rule below exists.
 
 ![Map of AI use across the design process](./img/nusync-ai.jpg)
 

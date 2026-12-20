@@ -17,6 +17,7 @@ const nowItems = [
   ...currently,
 ];
 const coverPhoto = photos[0];
+const lead = (await getCollection('projects')).find((p) => p.id === 'car-free-not-carefree');
 ---
 <Base>
   <section class="hero wrap">
@@ -33,6 +34,25 @@ const coverPhoto = photos[0];
       <ul>{nowItems.map((n) => <li><span class="emo" aria-hidden="true">{n.emoji}</span>{n.text}</li>)}</ul>
     </div>
   </section>
+
+  {lead && (
+    <section class="lead">
+      <div class="wrap">
+        <a class="banner reveal" href={`/projects/${lead.id}/`}>
+          <div class="btext">
+            <p class="label">Latest · Columbia · Dec 2026</p>
+            <h2>{lead.data.title}</h2>
+            <p class="bsum">{lead.data.summary}</p>
+            <dl class="bstats">
+              {lead.data.stats.map((s) => <div><dd data-count={s.value}>{s.value}</dd><dt>{s.label}</dt></div>)}
+            </dl>
+            <span class="bcta">Read the case study →</span>
+          </div>
+          {lead.data.cover && <div class="bimg"><Image src={lead.data.cover} alt="The opening screen of the Car-Free, Not Carefree interactive" width={900} /></div>}
+        </a>
+      </div>
+    </section>
+  )}
 
   <section class="section">
     <div class="wrap">
@@ -55,7 +75,9 @@ const coverPhoto = photos[0];
       <p class="lede">I collect data on everything, including my lunch.</p>
       <div class="tiles reveal">
         <a class="tile photo" href="/off-the-clock#street">
-          {coverPhoto && <Image src={coverPhoto.data.image} alt={coverPhoto.data.caption} width={700} />}
+          {coverPhoto
+            ? <Image src={coverPhoto.data.image} alt={coverPhoto.data.caption} width={700} />
+            : <span class="film" aria-hidden="true"><span>01A</span><span>02A</span><span>03A</span><span>04A</span></span>}
           <span class="tlabel"><span class="label">Street photography</span></span>
         </a>
         <a class="tile stat coffee" href="/off-the-clock#brew-log">
@@ -96,6 +118,25 @@ const coverPhoto = photos[0];
   .now li { display: flex; gap: 10px; align-items: baseline; font-size: .95rem; }
   .emo { display: inline-block; transition: transform .25s; }
   .now li:hover .emo { transform: rotate(-14deg) scale(1.25); }
+  .lead { padding: 8px 0 clamp(24px, 5vw, 48px); }
+  .banner {
+    display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(20px, 4vw, 48px); align-items: center;
+    text-decoration: none; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--line); border-radius: calc(var(--radius) + 6px); padding: clamp(20px, 4vw, 40px);
+    transition: border-color .25s, transform .25s;
+  }
+  .banner:hover { border-color: var(--accent-bright); transform: translateY(-3px); color: var(--ink); }
+  .banner h2 { font-size: clamp(1.8rem, 4.5vw, 2.8rem); margin: 6px 0 10px; }
+  .bsum { color: var(--ink-soft); max-width: 46ch; }
+  .bstats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: clamp(16px, 3vw, 32px); margin: 18px 0 20px; }
+  .bstats div { display: flex; flex-direction: column-reverse; }
+  .bstats dd { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .bstats dt { font-size: .75rem; color: var(--ink-soft); max-width: 15ch; line-height: 1.3; }
+  .bcta { color: var(--accent); font-weight: 500; }
+  .bimg { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); box-shadow: 0 12px 32px -16px rgb(0 0 0 / .35); transition: transform .5s; }
+  .banner:hover .bimg { transform: scale(1.015) rotate(-.4deg); }
+  .bimg img { width: 100%; height: auto; }
+  @media (max-width: 860px) { .banner { grid-template-columns: 1fr; } .bimg { order: -1; } }
   .head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 20px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
   .tiles { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 20px; margin-top: 24px; }
@@ -103,6 +144,9 @@ const coverPhoto = photos[0];
     position: relative; border-radius: var(--radius); overflow: hidden; min-height: 260px;
     text-decoration: none; color: var(--ink); border: 1px solid var(--line); background: var(--surface);
   }
+  .film { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px; background: #161616; }
+  .film span { border-radius: 3px; background: linear-gradient(160deg, #3a3a3a, #2a2a2a); font-family: var(--font-mono); font-size: .7rem; color: #f2c14e; padding: 6px 8px; transition: background .4s; }
+  .tile.photo:hover .film span { background: linear-gradient(160deg, #4a4a4a, #333); }
   .tile.photo img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; transition: transform .6s; }
   .tile.photo:hover img { transform: scale(1.04); }
   .tlabel { position: absolute; left: 12px; bottom: 12px; background: var(--bg); padding: 4px 10px; border-radius: 999px; }

@@ -39,7 +39,7 @@ const favorites = food.favorites
   .map((f) => ({ ...f, items: f.items.filter((i) => !i.startsWith('TODO')) }))
   .filter((f) => f.items.length > 0);
 ---
-<Base title="Off the clock" description="Street photography, a daily home-brew log, and 556 restaurants reviewed.">
+<Base title="Off the clock" description="Street photography, a daily home-brew log, and 600+ restaurants reviewed.">
   <section class="wrap intro">
     <p class="label">The human side</p>
     <h1>Off the clock</h1>
@@ -56,7 +56,14 @@ const favorites = food.favorites
       <h2>Street</h2>
       <p class="lede">Jakarta, Chicago, New York, and wherever I’m eating next.</p>
       <a class="ig" href={contact.instagram.url} target="_blank" rel="noopener">More on Instagram @{contact.instagram.handle} →</a>
-      <div class="sheet reveal">
+      {photos.length === 0 && (
+        <div class="soon reveal">
+          <p class="label">Contact sheet · developing</p>
+          <p>New York, Jakarta and Chicago, one frame at a time. The full set lives on Instagram while I print this page's first roll.</p>
+          <a class="btn" href={contact.instagram.url} target="_blank" rel="noopener">See the photos @{contact.instagram.handle} →</a>
+        </div>
+      )}
+      <div class="sheet reveal" hidden={photos.length === 0}>
         {photos.map((p, i) => (
           <button class="frame" type="button" data-full={p.full} data-cap={`${p.data.caption} · ${p.data.place}, ${p.data.year}`}>
             <Image src={p.data.image} alt={p.data.caption} width={640} />
@@ -135,6 +142,7 @@ const favorites = food.favorites
       <div class="food-grid reveal">
         <div class="card">
           <h3>Where</h3>
+          <p class="label note">{food.breakdownNote}</p>
           {food.byCountry.map((c) => (
             <div class="bar-row">
               <span>{c.label}</span>
@@ -188,6 +196,9 @@ const favorites = food.favorites
   .jump a { text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: .35em 1em; color: var(--ink); font-size: .9rem; }
   .jump a:hover { border-color: var(--accent-bright); }
   .section { scroll-margin-top: 60px; }
+  .soon { margin-top: 28px; padding: 28px; border: 1.5px dashed var(--line); border-radius: var(--radius); background: var(--surface); max-width: 560px; }
+  .soon p:not(.label) { color: var(--ink-soft); }
+  .note { margin: -4px 0 10px; text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-size: .8rem; }
   .ig { display: inline-block; font-weight: 500; text-decoration: none; margin-top: -4px; }
   .ig:hover { text-decoration: underline; }
 

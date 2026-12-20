@@ -9,6 +9,7 @@ const groups = [
   { kind: 'school', title: 'From school' },
   { kind: 'personal', title: 'Personal projects' },
 ] as const;
+const tags = ['Analytics', 'UX & Product', 'AI', 'Strategy'];
 ---
 <Base title="Projects" description="Case studies from internships, school, and personal projects.">
   <section class="wrap intro">
@@ -16,6 +17,10 @@ const groups = [
     <h1>Projects</h1>
     <p class="lede">Some shipped, some still being built. The unfinished ones show how I think, too.</p>
   </section>
+  <nav class="wrap filters" aria-label="Filter projects">
+    <button type="button" class="chipbtn on" data-tag="all">All</button>
+    {tags.map((t) => <button type="button" class="chipbtn" data-tag={t}>{t}</button>)}
+  </nav>
   {groups.map((g) => {
     const items = all.filter((p) => p.data.kind === g.kind);
     return items.length > 0 && (
@@ -27,7 +32,41 @@ const groups = [
   })}
 </Base>
 
+<script>
+  // Filter by topic. Shareable: /projects?show=ux  (also: analytics, ai, strategy)
+  const slug = (t: string) => t.toLowerCase().replace(/ & .*/, '').replace(/\s+/g, '-');
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.chipbtn')];
+  const cards = [...document.querySelectorAll<HTMLElement>('.pcard')];
+  const groups = [...document.querySelectorAll<HTMLElement>('section.group')];
+  function apply(tag: string) {
+    buttons.forEach((b) => b.classList.toggle('on', b.dataset.tag === tag));
+    cards.forEach((c) => {
+      const has = tag === 'all' || (c.dataset.tags || '').split('|').includes(tag);
+      c.hidden = !has;
+    });
+    groups.forEach((g) => { g.hidden = ![...g.querySelectorAll<HTMLElement>('.pcard')].some((c) => !c.hidden); });
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    apply(b.dataset.tag || 'all');
+    const url = new URL(location.href);
+    if (b.dataset.tag === 'all') url.searchParams.delete('show'); else url.searchParams.set('show', slug(b.dataset.tag || ''));
+    history.replaceState(null, '', url);
+  }));
+  const want = new URLSearchParams(location.search).get('show');
+  const match = buttons.find((b) => b.dataset.tag && slug(b.dataset.tag) === want);
+  if (match) apply(match.dataset.tag!);
+</script>
+
 <style>
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 24px; }
+  .chipbtn {
+    font: inherit; font-size: .88rem; cursor: pointer; color: var(--ink);
+    background: none; border: 1px solid var(--line); border-radius: 999px; padding: .35em 1em;
+    transition: border-color .2s, background .2s, color .2s;
+  }
+  .chipbtn:hover { border-color: var(--accent-bright); }
+  .chipbtn.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  :global(.pcard[hidden]), :global(section.group[hidden]) { display: none !important; }
   .intro { padding-top: clamp(40px, 8vw, 88px); padding-bottom: 16px; }
   .group { padding-top: 40px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }

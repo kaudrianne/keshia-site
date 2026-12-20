@@ -6,11 +6,13 @@ status: shipped
 year: "2025"
 tools: [Python, MediaPipe, OpenFace 3.0, scikit-learn, ONNX Runtime Web, React]
 order: 4
-featured: true
+featured: false
 stats:
   - { value: "82%", label: "test accuracy" }
   - { value: "280", label: "videos recorded" }
   - { value: "3.09 MB", label: "model, runs in browser" }
+cover: ./img/ec-cover.jpg
+tags: [AI, Analytics, UX & Product]
 ---
 
 *Built in a senior machine learning course (COMP_SCI 396) with Emma Baumgardner, Grant Miranda, and Fai Poungpeth. I was the only cognitive science major in the class.*

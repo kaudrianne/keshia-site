@@ -113,7 +113,10 @@ export const journey: City[] = [
         role: 'MS in Applied Analytics · Merit Scholarship',
         when: 'Expected Dec 2027',
         kind: 'school',
-        points: ['Recruiting for Summer 2027 roles in analytics, strategy, and consulting.'],
+        points: [
+          'Built Car-Free, Not Carefree, an interactive briefing for LA Metro’s marketing chief on getting fans to LA28 venues.',
+          'Recruiting for Summer 2027 roles in analytics, strategy, and consulting.',
+        ],
       },
     ],
   },

@@ -11,6 +11,7 @@ stats:
   - { value: "7,085", label: "calendar events" }
   - { value: "8,784", label: "hours scheduled" }
   - { value: "49", label: "courses" }
+tags: [Analytics]
 ---
 
 I've used Google Calendar religiously since before college: classes, club meetings, lunches, flights home to Jakarta. So I exported four calendars and asked what four years of them actually say about how I spent my time. Hover over any chart to see the details.

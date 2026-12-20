@@ -1,17 +1,23 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects');
-  return projects.map((p) => ({ params: { id: p.id }, props: { project: p } }));
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((p, i) => ({
+    params: { id: p.id },
+    props: { project: p, next: projects[(i + 1) % projects.length] },
+  }));
 }
-const { project } = Astro.props;
-const { Content } = await render(project);
+const { project, next } = Astro.props;
+const { Content, headings } = await render(project);
 const d = project.data;
 const statusText = { shipped: 'Shipped', building: 'Now building', paused: 'Paused' }[d.status];
+const toc = headings.filter((h) => h.depth === 2);
 ---
 <Base title={d.title} description={d.summary}>
+  <div class="progress" aria-hidden="true"><span></span></div>
   <article class="wrap">
     <a href="/projects" class="back">← All projects</a>
     <header>
@@ -20,21 +26,103 @@ const statusText = { shipped: 'Shipped', building: 'Now building', paused: 'Paus
       <p class="lede">{d.summary}</p>
       {d.stats.length > 0 && (
         <dl class="stats">
-          {d.stats.map((s) => <div><dd>{s.value}</dd><dt>{s.label}</dt></div>)}
+          {d.stats.map((s) => <div><dd data-count={s.value}>{s.value}</dd><dt>{s.label}</dt></div>)}
         </dl>
       )}
       {d.tools.length > 0 && <p class="tools">{d.tools.map((t) => <span class="chip">{t}</span>)}</p>}
+      {d.interactive && (
+        <p class="cta"><a class="btn solid" href={d.interactive} target="_blank" rel="noopener">Open the interactive ↗</a></p>
+      )}
     </header>
-    <div class="prose"><Content /></div>
+
+    <div class="body">
+      <div class="main">
+        {d.glance.length > 0 && (
+          <aside class="glance card" aria-label="At a glance">
+            <p class="label">At a glance</p>
+            <dl>{d.glance.map((g) => <div><dt>{g.k}</dt><dd>{g.v}</dd></div>)}</dl>
+          </aside>
+        )}
+        <div class="prose"><Content /></div>
+      </div>
+      {toc.length > 2 && (
+        <nav class="toc" aria-label="On this page">
+          <p class="label">On this page</p>
+          <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </nav>
+      )}
+    </div>
+
+    <a class="next card" href={`/projects/${next.id}/`}>
+      <span class="label">Next case study</span>
+      <span class="nt">{next.data.title} →</span>
+      <span class="ns">{next.data.summary}</span>
+    </a>
   </article>
 </Base>
 
+<script>
+  // Reading progress bar + highlight the current section in the table of contents
+  const bar = document.querySelector<HTMLElement>('.progress span');
+  const onScroll = () => {
+    const h = document.documentElement;
+    const pct = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+    if (bar) bar.style.transform = `scaleX(${Math.min(1, Math.max(0, pct))})`;
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const heads = links.map((a) => document.getElementById(a.hash.slice(1))).filter(Boolean) as HTMLElement[];
+  if (heads.length) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        links.forEach((a) => a.classList.toggle('on', a.hash === `#${e.target.id}`));
+      }
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    heads.forEach((h) => io.observe(h));
+  }
+</script>
+
 <style>
+  .progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 30; pointer-events: none; }
+  .progress span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
   article { padding-top: clamp(32px, 6vw, 64px); padding-bottom: 40px; }
   .back { font-size: .9rem; text-decoration: none; }
   header { margin: 24px 0 32px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
   .stats { display: flex; gap: clamp(20px, 5vw, 48px); flex-wrap: wrap; margin: 24px 0; }
-  .stats dd { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); }
-  .stats dt { font-size: .85rem; color: var(--ink-soft); }
+  .stats dd { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .stats dt { font-size: .85rem; color: var(--ink-soft); max-width: 18ch; line-height: 1.3; }
+  @media (max-width: 560px) { .stats { gap: 14px 28px; } .stats dd { font-size: 1.6rem; } .stats dt { font-size: .78rem; max-width: 13ch; } }
   .tools { display: flex; gap: 6px; flex-wrap: wrap; margin: 0; }
+  .cta { margin: 20px 0 0; }
+
+  .body { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: clamp(24px, 5vw, 64px); align-items: start; }
+  .main { min-width: 0; }
+  .toc { position: sticky; top: 84px; font-size: .85rem; }
+  .toc ol { list-style: none; margin: 10px 0 0; padding: 0; border-left: 1px solid var(--line); }
+  .toc li a {
+    display: block; padding: 5px 0 5px 14px; margin-left: -1px; border-left: 2px solid transparent;
+    color: var(--ink-soft); text-decoration: none; line-height: 1.35;
+  }
+  .toc li a:hover { color: var(--ink); }
+  .toc li a.on { color: var(--ink); border-left-color: var(--accent); }
+
+  .glance { margin: 0 0 28px; max-width: 68ch; padding: 18px 22px; }
+  .glance dl { margin: 10px 0 0; display: grid; gap: 10px; }
+  .glance dl > div { display: grid; grid-template-columns: 110px 1fr; gap: 14px; font-size: .95rem; }
+  .glance dt { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); padding-top: .25em; }
+  .glance dd { margin: 0; }
+
+  .next { display: grid; gap: 4px; margin-top: 64px; text-decoration: none; color: var(--ink); transition: border-color .2s, transform .2s; }
+  .next:hover { border-color: var(--accent-bright); transform: translateY(-2px); color: var(--ink); }
+  .nt { font-family: var(--font-display); font-weight: 600; font-size: 1.4rem; }
+  .ns { color: var(--ink-soft); max-width: 60ch; }
+
+  @media (max-width: 960px) {
+    .body { grid-template-columns: 1fr; }
+    .toc { display: none; }
+  }
+  @media (max-width: 560px) { .glance dl > div { grid-template-columns: 1fr; gap: 2px; } }
 </style>

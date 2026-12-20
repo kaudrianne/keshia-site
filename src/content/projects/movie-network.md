@@ -10,6 +10,8 @@ stats:
   - { value: "100,836", label: "ratings" }
   - { value: "351", label: "movies in network" }
   - { value: "0.183", label: "modularity" }
+cover: ./img/movie-network.jpg
+tags: [Analytics]
 ---
 
 *Built in Social Networks Analysis (IEMS 341) with Amelia Hasting, Jack Elice, and Pietro Prisco de Sousa.*

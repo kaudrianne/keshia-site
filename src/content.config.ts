@@ -5,7 +5,7 @@ import { z } from 'astro/zod';
 // One Markdown file per project in src/content/projects/
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     summary: z.string(),                       // one sentence for cards
     kind: z.enum(['work', 'school', 'personal']),
@@ -15,6 +15,11 @@ const projects = defineCollection({
     featured: z.boolean().default(false),     // shows on the home page
     order: z.number().default(99),            // lower = earlier
     stats: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+    cover: image().optional(),                 // card + banner image (16:9 works best)
+    tags: z.array(z.string()).default([]),     // filter chips on /projects: Analytics, UX & Product, AI, Strategy
+    // "At a glance" panel at the top of a case study: role, team, decision it informed, etc.
+    glance: z.array(z.object({ k: z.string(), v: z.string() })).default([]),
+    interactive: z.string().optional(),        // path to a full-screen interactive, e.g. /widgets/la28/
   }),
 });
 

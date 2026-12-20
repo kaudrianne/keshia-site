@@ -7,6 +7,7 @@ year: "2026"
 tools: [Figma, AI-assisted coding, user interviews]
 featured: false
 order: 4
+tags: [UX & Product]
 ---
 
 ## Why I'm building it

@@ -11,6 +11,8 @@ stats:
   - { value: "781", label: "country-years" }
   - { value: "0.781", label: "R²" }
   - { value: "p = 0.003", label: "freedom effect" }
+cover: ./img/happiness-cover.jpg
+tags: [Analytics]
 ---
 
 *Solo project for Data Science 2 with Python (STAT 303-2).*

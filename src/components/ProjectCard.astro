@@ -1,11 +1,15 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
 interface Props { project: CollectionEntry<'projects'>; }
 const { project } = Astro.props;
 const d = project.data;
 const statusText = { shipped: 'Shipped', building: 'Now building', paused: 'Paused' }[d.status];
 ---
-<a class="card pcard" href={`/projects/${project.id}/`}>
+<a class="card pcard" href={`/projects/${project.id}/`} data-tags={d.tags.join('|')}>
+  {d.cover && (
+    <div class="thumb"><Image src={d.cover} alt="" width={720} loading="lazy" /></div>
+  )}
   <div class="top">
     <span class="label">{d.kind} · {d.year}</span>
     <span class={`status ${d.status}`}>{statusText}</span>
@@ -23,8 +27,11 @@ const statusText = { shipped: 'Shipped', building: 'Now building', paused: 'Paus
 </a>
 
 <style>
-  .pcard { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--ink); transition: transform .2s, border-color .2s; }
+  .pcard { overflow: hidden; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--ink); transition: transform .2s, border-color .2s; }
   .pcard:hover { transform: translateY(-3px); border-color: var(--accent-bright); color: var(--ink); }
+  .thumb { margin: -24px -24px 14px; aspect-ratio: 16 / 9; overflow: hidden; background: var(--line); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .5s; }
+  .pcard:hover .thumb img { transform: scale(1.04); }
   .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .status { font-family: var(--font-mono); font-size: .7rem; padding: .15em .6em; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-soft); }
   .status.building { border-color: var(--crema); color: var(--crema); }

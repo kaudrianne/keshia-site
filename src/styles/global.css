@@ -144,3 +144,19 @@ p { margin: 0 0 1em; }
 /* interactive charts that keep their shape at any width */
 .prose figure.widget iframe[style*="aspect-ratio"] { height: auto; display: block; }
 .prose figure.widget-narrow { max-width: 480px; }
+
+/* smooth cross-fade between pages (Chrome, Edge, Safari 18.2+; ignored elsewhere) */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* tall interactive embeds inside case studies */
+.prose figure.widget-hero { max-width: none; margin: 2.2em 0; }
+.prose figure.widget-hero iframe { background: #fff; }
+@media (min-width: 961px) { .prose figure.widget-hero { margin-right: calc(-200px - clamp(24px, 5vw, 64px)); } }
+.prose table { border-collapse: collapse; width: 100%; font-size: .95rem; margin: 1.2em 0; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.prose th { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); border-bottom: 1.5px solid var(--ink); }
+.prose-wide { max-width: none; }

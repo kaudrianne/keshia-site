@@ -36,6 +36,31 @@ const fullTitle = title === 'Keshia Gunawan' ? title : `${title} · Keshia Gunaw
         for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
       }, { threshold: 0.12 });
       document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      // Count numbers up when they scroll into view (skips p-values and reduced-motion users)
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+      const cio = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          cio.unobserve(e.target);
+          const el = e.target as HTMLElement;
+          const text = el.dataset.count || '';
+          const m = text.match(/\d[\d,]*\.?\d*/);
+          if (reduce || !m || /^\s*p\s*=/.test(text)) continue;
+          const target = parseFloat(m[0].replace(/,/g, ''));
+          const decimals = (m[0].split('.')[1] || '').length;
+          const fmt = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+          const start = performance.now(), dur = 900;
+          const tick = (now: number) => {
+            const t = Math.min(1, (now - start) / dur), eased = 1 - Math.pow(1 - t, 3);
+            el.textContent = text.replace(m[0], fmt(target * eased));
+            if (t < 1) requestAnimationFrame(tick); else el.textContent = text;
+          };
+          requestAnimationFrame(tick);
+        }
+      }, { threshold: 0.6 });
+      counters.forEach((el) => cio.observe(el));
     </script>
   </body>
 </html>
