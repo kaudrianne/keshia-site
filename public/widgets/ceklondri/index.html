@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CekLondri</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/css/intlTelInput.css">
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/intlTelInput.min.js"></script>
+    <style>
+
+        
+
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #f0f4f7 0%, #e3edf3 50%, #f5f8fa 100%);
+            color: #37474f;
+            transition: all 0.3s ease;
+            min-height: 100vh;
+        }
+        
+
+    .upload-area {
+    border: 2px dashed rgba(151, 185, 204, 0.3);
+    padding: 40px;
+    text-align: center;
+    margin: 20px 0;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    transition: all 0.2s ease;}
+    .upload-area.dragover {border-color: #97b9cc; background: rgba(151, 185, 204, 0.1);}
+        button { 
+            background: linear-gradient(135deg, #97b9cc, #7fa8be); 
+            color: white; 
+            padding: 12px 24px; 
+            border: none; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-size: 14px; 
+            font-weight: 600; 
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(151, 185, 204, 0.25);
+        }
+        button:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(151, 185, 204, 0.35);
+        }
+        button:disabled { background: #e9e9e7; color: #9b9a97; cursor: not-allowed; }
+        
+
+        .result {margin: 24px 0; padding: 32px; background: rgba(255, 255, 255, 0.85); border-radius: 20px; border: 1px solid rgba(151, 185, 204, 0.3); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05); backdrop-filter: blur(8px); }
+        
+
+        
+
+        .loading { color: #9b9a97; }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e0e0e0;
+            border-top: 4px solid #97b9cc;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .progress-bar {
+            background: #f3f4f6 !important;
+            height: 4px;
+            border-radius: 2px;
+            margin: 20px 0;
+        }
+        
+        #progressFill {
+            background: #97b9cc !important;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+            border-radius: 2px;
+        }
+        
+        .page-container {
+            color: #37474f !important;
+        }
+        
+        [data-theme="dark"] .page-container {
+            color: #e2e8f0 !important;
+        }
+        
+        .page-container h2,
+        .page-container h3 {
+            color: #37474f !important;
+        }
+        
+        [data-theme="dark"] .page-container h2,
+        [data-theme="dark"] .page-container h3 {
+            color: #e2e8f0 !important;
+        }
+        
+
+        .error { color: #eb5757; }
+        .success { color: var(--text-color); font-weight: 500; }
+        h1 { color: var(--text-color); font-weight: 700; font-size: 32px; margin-bottom: 8px; }
+        h3 { color: var(--text-color); font-weight: 600; font-size: 20px; margin-bottom: 12px; }
+        
+
+        
+
+        
+        .phone-container {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--card-bg);
+            min-height: 45px;
+        }
+        
+        .iti {
+            width: 100%;
+            border: none;
+            position: relative;
+        }
+        
+        .iti__flag-container {
+            background: transparent;
+            border: none;
+            padding: 8px 12px;
+            width: 90px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 2;
+        }
+        
+        .iti__selected-flag {
+            background: transparent !important;
+            border: none;
+            padding: 4px 0;
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+        
+        .iti__selected-flag:active {
+            background: transparent !important;
+        }
+        
+        .iti__dial-code {
+            color: var(--text-color);
+            font-weight: 500;
+            margin-left: 6px;
+            font-size: 14px;
+        }
+        
+        .iti input {
+            border: none !important;
+            background: transparent !important;
+            color: var(--text-color) !important;
+            padding: 16px 20px 16px 110px !important;
+            font-size: 16px;
+            width: 100% !important;
+            box-sizing: border-box !important;
+        }
+        
+        .iti input:focus {
+            outline: none !important;
+            box-shadow: none !important;
+        }
+        
+        .phone-container:focus-within {
+            border-color: #97b9cc;
+            box-shadow: 0 0 0 3px rgba(151, 185, 204, 0.15);
+        }
+        
+        .iti__country-list {
+            background: var(--card-bg) !important;
+            border: 1px solid var(--border-color) !important;
+            border-radius: 8px !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+            z-index: 1000 !important;
+        }
+        
+        .iti__country {
+            color: var(--text-color) !important;
+            padding: 8px 12px !important;
+        }
+        
+        .iti__country:hover {
+            background: rgba(151, 185, 204, 0.1) !important;
+        }
+        
+        .iti__selected-flag:hover,
+        .iti__selected-flag:focus {
+            background: transparent !important;
+        }
+    </style>
+<script>
+/* DEMO SHIM: this page never contacts AWS. The AI count is simulated. */
+(function(){
+  var SAMPLE_B64 = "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cen6Ucen6UALj3NFJx6fpRQAvPtRz7UY9zRj3NABz7Uc+1GPc0Y9zQAc+1HPtRj3NGPc0AIc47VXnztNWCOOpqvOPlPJprcTKlOSR4zlGKn2NNorvOYl+1T/APPV/wA6PtU//PV/zqKigCX7VP8A89X/ADo+1T/89X/OoqKAJftU/wDz1f8AOj7VP/z1f86iooAl+1T/APPV/wA6PtU//PV/zqKigCX7VP8A89X/ADo+1T/89X/OoqKAJftU/wDz1f8AOj7VP/z1f86iooAl+1T/APPV/wA6PtU//PV/zqKigCX7VP8A89X/ADo+1T/89X/OoqKAJftU/wDz1f8AOj7VP/z1f86iooAl+1T/APPV/wA6PtU//PV/zqKigCX7VP8A89X/ADo+1T/89X/OoqKAJftU/wDz1f8AOj7VP/z1f86iooAl+0z/APPV/wA6ioooAqar/wAeMn4fzrPs88Voar/x4yfh/Os+zHTk1zVtzWnsbdrnArQTOKz7UcDk1oIOOprA1JOfajn2ox7mjHuaAGtmvN/it97T/wDgf9K9Ice5rzf4rA7rA8/x/wBKa3OvAfx4/wBdDz+iiirPowooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA9I0HP9n23/XNf5V0tnniua0IH+z7br/q1/lXS2YPHJqWfJz+NmrDnFSnOKihHHU1KRx1NSSc74m+9D+P9Kw63PEv3oefX+lYdfPY7+PL+uh9Ll/8AAj/XUKKKK5DtCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKBRQK1w/8WPqjHE/wpejNKzzxW3a5wKxLMdOTW3ajgcmvqGfJI0EzipOfao0HHU1Jj3NIYc+1HPtRj3NGPc0AHPtRz7UY9zRj3NABz7UUY9zRQAmB6fpRgen6UvPoPzo59B+dACYHp+lGB6fpS8+g/Ojn0H50AJgen6UYHp+lLz6D86OfQfnQAhAx0/Sq8+Np4/SrBzjoPzqvPnaeBTW4mVKKKK7zmCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCpqv8Ax4yfh/Os+zxxx+laGq/8eMn4fzrPs88cCuatua09jbtcYHH6VfQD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tRz7UAJx6fpRx6fpS8+1HPtQAnHp+lHHp+lLz7Uc+1ACcen6Ucen6UvPtRz7UAJx6fpRx6fpS8+1HPtQAnHp+lHHp+lLz7Uc+1ACcen6Ucen6UvPtRz7UAJx6fpRx6fpS8+1HPtQAnHp+lHHp+lLz7Uc+1ACcen6UUvPtRQAY9zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRj3NJgen6UYHp+lAC49zRSYHp+lFAC8+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzo59B+dGPc0Y9zQAc+g/Ojn0H50Y9zRj3NABz6D86OfQfnRj3NGPc0AHPoPzoox7migD/2Q==";
+  var real = window.fetch.bind(window);
+  var runs = [9,9,10]; var n = 0;
+  window.fetch = function(url, opts){
+    if (typeof url === 'string' && url.indexOf('execute-api') !== -1){
+      if (url.indexOf('/analyze') !== -1){
+        var c = runs[n % runs.length]; n++;
+        var body = JSON.stringify({result: c + ' item(s) total'});
+        return new Promise(function(res){ setTimeout(function(){ res(new Response(body,{status:200,headers:{'Content-Type':'application/json'}})); }, 650); });
+      }
+      return Promise.resolve(new Response(JSON.stringify({ok:true,demo:true}),{status:200,headers:{'Content-Type':'application/json'}}));
+    }
+    return real(url, opts);
+  };
+  window.__demoSample = function(){
+    var bin = atob(SAMPLE_B64), u8 = new Uint8Array(bin.length);
+    for (var i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+    var f = new File([u8], 'sample-laundry-pile.jpg', {type:'image/jpeg'}); f.__sample = true; return f;
+  };
+  if (typeof window.confetti !== 'function') window.confetti = function(){};
+})();
+</script>
+</head>
+<body>
+
+    
+    <div style="background:#fff7e6;border:1px solid #f1d9a8;color:#6b4e12;border-radius:12px;padding:12px 14px;margin:0 0 20px;font-size:13px;line-height:1.5;">
+  <strong>Demo mode.</strong> The AI count here is simulated and the sample photo is an illustration. Nothing is uploaded, nothing is saved, and no payment is taken. In the real build, each photo went to Amazon Bedrock (Claude Sonnet 4).
+</div>
+<div style="margin-bottom: 32px; text-align: center;">
+
+    <h1 style="font-size: 42px; font-weight: 800; color: #37474f;">🧺 CekLondri</h1>
+
+    <p style="color: #37474f; opacity: 0.8; font-size: 20px; margin-top: 8px; font-weight: 500;">Get accurate laundry counts in seconds</p>
+    <p style="color: #37474f; opacity: 0.6; font-size: 14px; margin-top: 12px;">Prices start at Rp 8,000 per item</p>
+    
+    <div style="display: flex; justify-content: center; gap: 20px; margin-top: 16px; flex-wrap: wrap;">
+        <div style="background: rgba(255, 255, 255, 0.85); padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(151, 185, 204, 0.3); font-size: 12px; color: #37474f; opacity: 0.8; backdrop-filter: blur(8px);">
+            ⚡ 90% within ±1 item (test set)
+        </div>
+        <div style="background: rgba(255, 255, 255, 0.85); padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(151, 185, 204, 0.3); font-size: 12px; color: #37474f; opacity: 0.8; backdrop-filter: blur(8px);">
+            ⏱️ Results in 30 seconds
+        </div>
+    </div>
+    
+    <div style="background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(151, 185, 204, 0.3); border-radius: 16px; padding: 20px; margin: 24px 0; text-align: center; backdrop-filter: blur(8px);">
+        <div style="color: #37474f; font-weight: 600; margin-bottom: 16px; font-size: 16px;">💡 How it works:</div>
+        <div style="display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div style="text-align: center;">
+                <div style="font-size: 24px; margin-bottom: 4px;">📸</div>
+                <div style="font-size: 12px; color: #37474f; font-weight: 500;">Upload</div>
+                <div style="font-size: 10px; color: #37474f; opacity: 0.6;">30 sec</div>
+            </div>
+            <div style="color: #37474f; opacity: 0.4; font-size: 18px;">→</div>
+            <div style="text-align: center;">
+                <div style="font-size: 24px; margin-bottom: 4px;">🤖</div>
+                <div style="font-size: 12px; color: #37474f; font-weight: 500;">AI Counts</div>
+                <div style="font-size: 10px; color: #37474f; opacity: 0.6;">60 sec</div>
+            </div>
+            <div style="color: #37474f; opacity: 0.4; font-size: 18px;">→</div>
+            <div style="text-align: center;">
+                <div style="font-size: 24px; margin-bottom: 4px;">💳</div>
+                <div style="font-size: 12px; color: #37474f; font-weight: 500;">Pay & Done</div>
+                <div style="font-size: 10px; color: #37474f; opacity: 0.6;">2 min</div>
+            </div>
+        </div>
+    </div>
+</div>
+    
+
+    
+    <div style="background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(151, 185, 204, 0.3); border-radius: 12px; padding: 16px; margin: 20px 0; font-size: 14px; backdrop-filter: blur(8px);">
+        <div style="margin-bottom: 12px; font-weight: 600; color: #37474f;">📸 Photo Tips for Best Results:</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div style="color: #059669; display: flex; align-items: center; gap: 6px;">✅ Spread clothes out clearly</div>
+            <div style="color: #dc2626; display: flex; align-items: center; gap: 6px;">❌ Avoid people wearing clothes</div>
+            <div style="color: #059669; display: flex; align-items: center; gap: 6px;">✅ Good lighting, clear view</div>
+            <div style="color: #dc2626; display: flex; align-items: center; gap: 6px;">❌ Blurry or dark photos</div>
+        </div>
+        <div style="margin-top: 12px; padding: 8px; background: rgba(151, 185, 204, 0.1); border-radius: 6px; font-size: 12px; color: #37474f; opacity: 0.8;">
+            💡 Tip: Separate similar colored items to avoid miscounting
+        </div>
+    </div>
+    
+    <div class="upload-area" id="uploadArea">
+        <p>This is a demo of the real app. Pick the sample pile to see how it works.</p>
+        <input type="file" id="fileInput" accept="image/*" style="display: none;">
+        <button onclick="handleFile(window.__demoSample())">Use the sample pile</button>
+    </div>
+    <button id="analyzeBtn" onclick="multipleAnalyze()" disabled>Analyze Items</button>
+    
+    <div id="result" class="result" style="display: none;"></div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const result = document.getElementById('result');
+        let selectedFile = null;
+        let userName = null;
+        let userPhone = null;
+        let lastAnalysisResult = null;
+        
+        // Add pricing tiers
+        const PRICING_TIERS = {
+            economy: { price: 8000, name: "Economy" },
+            express: { price: 12000, name: "Express" },
+            sameday: { price: 15000, name: "Same-Day" }
+        };
+        
+        let selectedServiceType = 'express'; // Default to express
+        let selectedDeliveryType = 'pickup'; // Default to pickup
+        const DELIVERY_FEES = { pickup: 10000, dropoff: 0 };
+        
+        // Add item categorization
+        function categorizeItems(itemCount) {
+            if (itemCount <= 5) return "Small Load";
+            if (itemCount <= 15) return "Medium Load";
+            return "Large Load";
+        }
+        
+        // Add time estimation
+        function getServiceTime(itemCount, serviceType) {
+            // Fixed service times regardless of item count
+            if (serviceType === 'sameday') return 1;
+            if (serviceType === 'express') return 3;
+            return 5; // economy
+        }
+
+        // Drag and drop handlers
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            console.log('File input changed:', e.target.files); // Debug log
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        async function handleFile(file) {
+            if (!file || !file.__sample) { alert('This demo only counts the sample pile. The live build counted real photos.'); return; }
+            if (!file.type.startsWith('image/')) {
+                alert('Please select an image file');
+                return;
+            }
+            
+            try {
+                await validateImage(file);
+                
+                // Compress if file is larger than 3.7MB (to account for base64 expansion)
+                if (file.size > 3.7 * 1024 * 1024) {
+                    console.log('File needs compression, compressing...');
+                    selectedFile = await compressImage(file);
+                } else {
+                    console.log('File size OK, no compression needed');
+                    selectedFile = file;
+                }
+            } catch (error) {
+                alert(error);
+                return;
+            }
+            
+            // Create image preview
+            const imageUrl = URL.createObjectURL(file);
+            
+            uploadArea.innerHTML = `
+                <div style="text-align: center;">
+                    <img src="${imageUrl}" style="max-width: 100%; max-height: 200px; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <span style="color: var(--text-color); opacity: 0.8;">📎 ${file.name}</span>
+                        <span onclick="removeImage()" style="color: #999; font-size: 18px; cursor: pointer; padding: 4px;" title="Remove image">
+                            ×
+                        </span>
+
+                    </div>
+                </div>
+            `;
+            analyzeBtn.disabled = false;
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => {
+                    const base64 = reader.result.split(',')[1];
+                    const base64SizeBytes = base64.length * 0.75; // Approximate base64 to bytes
+                    console.log('File size before base64:', (file.size / 1024 / 1024).toFixed(2) + ' MB');
+                    console.log('Base64 encoded size:', (base64SizeBytes / 1024 / 1024).toFixed(2) + ' MB');
+                    resolve(base64);
+                };
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        function removeImage() {
+            // Clean up the object URL to prevent memory leaks
+            if (selectedFile) {
+                const img = uploadArea.querySelector('img');
+                if (img) URL.revokeObjectURL(img.src);
+            }
+            changeImage();
+        }
+
+        function triggerFileInput() {
+            fileInput.click();
+        }
+
+        // Initialize phone input
+        let phoneInputInstance;
+        document.addEventListener('DOMContentLoaded', function() {
+            const phoneInputElement = document.getElementById('phoneInput');
+            phoneInputInstance = window.intlTelInput(phoneInputElement, {
+                initialCountry: 'id',
+                preferredCountries: ['id', 'my', 'sg', 'th'],
+                autoPlaceholder: 'off',
+                separateDialCode: true,
+                utilsScript: 'https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/utils.js'
+            });
+        });
+        
+        function setName() {
+            const name = document.getElementById('nameInput').value.trim();
+            const phone = phoneInputInstance ? phoneInputInstance.getNumber() : '';
+            
+            // Validate name
+            if (!name || name.length < 2) {
+                alert('Please enter a valid name (at least 2 characters)');
+                return;
+            }
+            
+            // Validate phone number
+            if (!phoneInputInstance || !phoneInputInstance.isValidNumber()) {
+                alert('Please enter a valid phone number');
+                return;
+            }
+            
+            userName = name;
+            userPhone = phone.replace('+', '');
+            
+            document.getElementById('greeting').textContent = `Hi ${name}!`;
+            document.getElementById('greeting').style.display = 'block';
+            
+            // Update order summary title if it's currently displayed
+            const orderTitle = document.querySelector('h3');
+            if (orderTitle && orderTitle.textContent.includes('Order Summary')) {
+                orderTitle.innerHTML = `📋 ${name}'s Order Summary`;
+            }
+            
+            document.getElementById('nameSection').style.display = 'none';
+        }
+
+
+
+        async function multipleAnalyze() {
+            if (!selectedFile) return;
+
+            analyzeBtn.disabled = true;
+            result.style.display = 'block';
+            showLoadingWithProgress();
+
+            try {
+                const base64 = await fileToBase64(selectedFile);
+                const results = [];
+                
+                // Run analysis up to 3 times, but exit early if invalid image detected
+                for (let i = 0; i < 3; i++) {
+                    const response = await fetch('https://demo.invalid/execute-api/prod/analyze', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            image: base64,
+                            prompt: "You are a professional laundry counter. Look for any clothing items in this image that need to be counted for laundry service. ONLY respond with 'INVALID_IMAGE' if the image shows: people wearing clothes (not loose clothes), portraits/headshots, or contains NO visible clothing items at all. Otherwise, count each individual clothing item you can see: shirts, pants, socks, underwear, dresses, etc. Count items even if they are folded or mixed with other objects. Items may be of the same color - be very careful and count step by step. Even if garments are stacked, overlapping, or appear similar, each separate piece of clothing is a distinct item. Look carefully for fabric edges, seams, hems, different thicknesses, and layering that indicate multiple items. Examine systematically and count each visible garment as a separate item. Look for sleeves, waistbands, collars, and distinct fabric pieces. IMPORTANT: If you see what appears to be folded clothing, check if there are multiple layers or separate garments stacked together. Count each layer as a separate item. ONLY respond with: [number] item(s) total."
+                        })
+                    });
+                    
+                    console.log('Raw response status:', response.status);
+                    console.log('Raw response ok:', response.ok);
+                    
+                    const data = await response.json();
+                    console.log('Parsed response data:', data);
+                    
+                    // Check if data has body property (old format) or result directly (new format)
+                    let bodyData;
+                    if (data.body) {
+                        bodyData = JSON.parse(data.body);
+                    } else {
+                        bodyData = data;
+                    }
+                    console.log('Analysis attempt', i + 1, '- Bedrock response:', bodyData.result);
+                    
+                    // Check if result exists
+                    if (!bodyData.result) {
+                        console.log('No result in response:', bodyData);
+                        continue; // Skip this iteration
+                    }
+                    
+                    // Check if image is invalid - exit immediately on first invalid detection
+                    if (bodyData.result.includes('INVALID_IMAGE')) {
+                        result.innerHTML = `
+                            <div class="error" style="text-align: center; padding: 32px;">
+                                <div style="font-size: 48px; margin-bottom: 16px;">⚠️</div>
+                                <h3 style="color: #dc2626; margin-bottom: 16px;">Invalid Image</h3>
+                                <p style="color: var(--text-color); opacity: 0.8; margin-bottom: 24px;">Please upload an image showing loose laundry items or piled clothing that need to be counted.</p>
+                                <p style="color: var(--text-color); opacity: 0.7; font-size: 14px; margin-bottom: 24px;">❌ Not suitable: portraits, people wearing clothes, single garments being worn<br>✅ Suitable: piles of clothes, loose laundry items, stacked garments</p>
+                                <button onclick="changeImage()" style="background: #4db6ac; color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer;">
+                                    Upload Different Image
+                                </button>
+                            </div>
+                        `;
+                        analyzeBtn.disabled = false;
+                        return; // Exit immediately, don't continue with remaining iterations
+                    }
+                    
+                    // Try multiple patterns to extract the final count, avoiding intermediate numbers
+                    let match = bodyData.result.match(/(\d+)\s*item\(s\)\s*total/i);
+                    if (!match) {
+                        // Look for final summary patterns at the end
+                        match = bodyData.result.match(/total[:\s]*(\d+)/i) || 
+                               bodyData.result.match(/(?:final|overall)\s*count[:\s]*(\d+)/i) ||
+                               bodyData.result.match(/(\d+)\s*(?:total|altogether|in total)/i);
+                    }
+                    if (!match) {
+                        // Look for standalone numbers at the end of response (likely the final count)
+                        const endPortion = bodyData.result.slice(-200); // Last 200 characters
+                        match = endPortion.match(/\b(\d+)\s*(?:item|piece|garment|total)s?\b/i);
+                    }
+                    if (!match) {
+                        // As last resort, find the highest reasonable number (likely the total)
+                        const numbers = bodyData.result.match(/\b\d+\b/g);
+                        if (numbers && numbers.length > 0) {
+                            const validNumbers = numbers.map(n => parseInt(n)).filter(n => n >= 10 && n <= 100);
+                            if (validNumbers.length > 0) {
+                                // Take the highest number as it's likely the total
+                                match = [null, Math.max(...validNumbers)];
+                            }
+                        }
+                    }
+                    if (match) {
+                        const count = parseInt(match[1] || match[0]);
+                        if (count >= 1 && count <= 100) {
+                            results.push(count);
+                            console.log(`Extracted count: ${count} from attempt ${i + 1}`);
+                        }
+                    } else {
+                        console.log(`No valid count found in attempt ${i + 1}`);
+                        console.log('Response text:', bodyData.result.slice(-100)); // Show last 100 chars for debugging
+                    }
+                    
+                    // Don't show progress to user
+                }
+                
+                // Check if we have valid results
+                if (results.length === 0) {
+                    result.innerHTML = `
+                        <div class="error" style="text-align: center; padding: 32px;">
+                            <div style="font-size: 48px; margin-bottom: 16px;">⚠️</div>
+                            <h3 style="color: #dc2626; margin-bottom: 16px;">Analysis Failed</h3>
+                            <p style="color: var(--text-color); opacity: 0.8; margin-bottom: 24px;">Could not extract item count from the analysis. Please try again or upload a different image.</p>
+                            <button onclick="changeImage()" style="background: #2383e2; color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer;">
+                                Try Different Image
+                            </button>
+                        </div>
+                    `;
+                    analyzeBtn.disabled = false;
+                    return;
+                }
+                
+                // Find the mode (most frequent count)
+                const countFreq = {};
+                results.forEach(count => countFreq[count] = (countFreq[count] || 0) + 1);
+                const modeCount = parseInt(Object.keys(countFreq).reduce((a, b) => countFreq[a] > countFreq[b] ? a : b));
+                
+                // Check if all results are the same
+                const allSame = results.every(v => v === results[0]);
+
+                let detectedText = '';
+                const category = categorizeItems(modeCount);
+                const estimatedTime = getServiceTime(modeCount, selectedServiceType);
+                
+                if (allSame) {
+                    detectedText = `<p><strong>AI detected: ${results[0]} items (${category})</strong></p>`;
+                } else {
+                    detectedText = `<p><strong>AI detected: ${modeCount} items (${category})</strong></p>`;
+                }
+                
+                detectedText += `<p style="color: #666; font-size: 14px; margin-top: 8px;">⏱️ Estimated time: ${estimatedTime} day${estimatedTime > 1 ? 's' : ''} with ${PRICING_TIERS[selectedServiceType].name}</p>`;
+                
+                const analysisHTML = `
+                    <div class="page-container">
+                        <!-- Match homepage's clean header style -->
+                        <div style="text-align: center; margin-bottom: 24px;">
+                            <h2 style="color: #37474f; font-size: 28px; font-weight: 700; margin: 0;">🔍 Analysis Complete</h2>
+                        </div>
+
+                        <!-- Modern card like homepage -->
+                        <div style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); border-radius: 20px; padding: 32px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05); border: 1px solid rgba(151, 185, 204, 0.3); margin-bottom: 24px;">
+                            <div style="text-align: center; margin-bottom: 24px;">
+                                <div style="background: rgba(151, 185, 204, 0.1); color: #37474f; padding: 8px 16px; border-radius: 20px; display: inline-block; font-size: 14px; font-weight: 600; margin-bottom: 16px;">✨ AI Detected</div>
+                                <h3 style="color: #37474f; font-size: 24px; font-weight: 700; margin: 0 0 8px 0;">${modeCount} items (${category})</h3>
+                                <p style="color: #37474f; opacity: 0.7; font-size: 16px; margin: 0;">⏱️ Ready in ${estimatedTime} day${estimatedTime > 1 ? 's' : ''} with ${PRICING_TIERS[selectedServiceType].name}</p>
+                            </div>
+                            
+                            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                                <button onclick="showOrderSummary('${modeCount} item(s) total')" style="flex: 1; background: linear-gradient(135deg, #97b9cc, #7fa8be); color: white; padding: 16px 24px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(151, 185, 204, 0.25);">
+                                    Continue (${modeCount} Items)
+                                </button>
+                                <button onclick="toggleAdjustment(${modeCount})" style="background: rgba(255, 255, 255, 0.8); color: #37474f; padding: 16px 20px; border: 1px solid rgba(151, 185, 204, 0.3); border-radius: 12px; cursor: pointer; font-size: 16px; font-weight: 600; transition: all 0.3s ease; backdrop-filter: blur(8px);">
+                                    Adjust Count
+                                </button>
+                            </div>
+                        </div>
+                        
+
+                        
+                        <div id="adjustmentPanel" style="display: none; margin: 24px 0; padding: 24px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; backdrop-filter: blur(8px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);">
+                            <label style="display: block; margin-bottom: 12px; font-weight: 600; color: var(--text-color); font-size: 16px;">Manual Adjustment</label>
+                            <div style="display: flex; gap: 12px; align-items: center; justify-content: center; margin: 20px 0;">
+                                <button onclick="adjustCount(-1)" style="background: var(--border-color); color: var(--text-color); border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 600; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;">−</button>
+                                <button onclick="adjustCount(1)" style="background: var(--border-color); color: var(--text-color); border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 600; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;">+</button>
+                                <input type="number" id="manualCount" value="${modeCount}" min="1" max="100" oninput="validateInput()" style="width: 80px; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; text-align: center; font-size: 16px; font-weight: 600; background: var(--card-bg); color: var(--text-color);">
+                                <span style="color: var(--text-color); opacity: 0.7; font-size: 14px;">items</span>
+                            </div>
+                            <small style="color: var(--text-color); opacity: 0.7; display: block; text-align: center; margin-bottom: 20px;">Only adjust if AI count is clearly wrong</small>
+                            <div style="display: flex; gap: 12px; justify-content: center;">
+                                <button id="continueBtn" onclick="useManualCount()" style="background: #5a9b7a; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s ease;">
+                                    Use Adjusted Count
+                                </button>
+                                <button onclick="toggleAdjustment()" style="background: var(--border-color); color: var(--text-color); border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s ease;">
+                                    Cancel
+                                </button>
+                            </div>
+                            <div id="inputError" style="color: #eb5757; font-size: 12px; margin-top: 12px; text-align: center; display: none;">Please enter a valid number between 1-100</div>
+                        </div>
+                    </div>
+                `;
+                
+                lastAnalysisResult = analysisHTML;
+                result.innerHTML = analysisHTML;
+                
+            } catch (error) {
+                result.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+                analyzeBtn.disabled = false;
+            }
+        }
+
+        function goBackToAnalysis() {
+            if (lastAnalysisResult) {
+                result.innerHTML = lastAnalysisResult;
+            }
+        }
+
+        function compressImage(file) {
+            return new Promise((resolve) => {
+                console.log('Original file size:', (file.size / 1024 / 1024).toFixed(2) + ' MB');
+                
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                
+                img.onload = () => {
+                    // Calculate new dimensions (max 1920x1920)
+                    let { width, height } = img;
+                    const maxSize = 1920;
+                    
+                    console.log('Original dimensions:', width + 'x' + height);
+                    
+                    if (width > maxSize || height > maxSize) {
+                        if (width > height) {
+                            height = (height * maxSize) / width;
+                            width = maxSize;
+                        } else {
+                            width = (width * maxSize) / height;
+                            height = maxSize;
+                        }
+                    }
+                    
+                    console.log('Compressed dimensions:', Math.round(width) + 'x' + Math.round(height));
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    canvas.toBlob((blob) => {
+                        console.log('Compressed file size:', (blob.size / 1024 / 1024).toFixed(2) + ' MB');
+                        
+                        const compressedFile = new File([blob], file.name, {
+                            type: 'image/jpeg',
+                            lastModified: Date.now()
+                        });
+                        resolve(compressedFile);
+                    }, 'image/jpeg', 0.8);
+                };
+                
+                img.src = URL.createObjectURL(file);
+            });
+        }
+        
+        function validateImage(file) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => {
+                    if (img.width < 200 || img.height < 200) {
+                        reject('Image too small. Please use a higher resolution image (minimum 200x200 pixels).');
+                    } else if (file.size > 20 * 1024 * 1024) {
+                        reject('Image too large. Please use an image smaller than 20MB.');
+                    } else {
+                        resolve(true);
+                    }
+                };
+                img.onerror = () => reject('Invalid image file.');
+                img.src = URL.createObjectURL(file);
+            });
+        }
+        
+        function showLoadingWithProgress() {
+            result.innerHTML = `
+                <div class="loading-container" style="text-align: center; padding: 40px;">
+                    <div class="spinner" style="margin: 0 auto 20px;"></div>
+                    <div id="loadingText" style="color: #37474f; margin-bottom: 20px;">Analyzing image...</div>
+                    <div class="progress-bar">
+                        <div id="progressFill"></div>
+                    </div>
+                    <small style="color: #37474f; opacity: 0.7;">Running multiple analyses for accuracy...</small>
+                </div>
+            `;
+            
+            // Simulate progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 25;
+                if (progress > 85) progress = 85;
+                const progressBar = document.getElementById('progressFill');
+                if (progressBar) {
+                    progressBar.style.width = progress + '%';
+                }
+            }, 800);
+            
+            // Store interval to clear it later
+            window.currentProgressInterval = interval;
+        }
+
+        function changeImage() {
+            // Clear any running progress interval
+            if (window.currentProgressInterval) {
+                clearInterval(window.currentProgressInterval);
+            }
+            
+            // Reset everything
+            selectedFile = null;
+            fileInput.value = '';
+            console.log('File input reset, value:', fileInput.value); // Debug log
+            uploadArea.innerHTML = `<p>Drop your clothing image here or click to upload</p><button onclick="triggerFileInput()">Upload Image</button>`;
+            analyzeBtn.disabled = true;
+            result.style.display = 'none';
+        }
+
+        function adjustCount(change) {
+            const input = document.getElementById('manualCount');
+            const newValue = Math.max(1, Math.min(100, parseInt(input.value) + change));
+            input.value = newValue;
+            validateInput();
+        }
+
+        function toggleAdjustment(defaultValue) {
+            const panel = document.getElementById('adjustmentPanel');
+            if (panel.style.display === 'none') {
+                panel.style.display = 'block';
+                if (defaultValue) {
+                    document.getElementById('manualCount').value = defaultValue;
+                    validateInput();
+                }
+            } else {
+                panel.style.display = 'none';
+            }
+        }
+
+        function validateInput() {
+            const input = document.getElementById('manualCount');
+            const continueBtn = document.getElementById('continueBtn');
+            const errorDiv = document.getElementById('inputError');
+            const value = input.value;
+            
+            if (value === '' || isNaN(value) || parseInt(value) < 1 || parseInt(value) > 100) {
+                input.style.border = '2px solid #dc3545';
+                continueBtn.disabled = true;
+                continueBtn.style.background = '#ccc';
+                errorDiv.style.display = 'block';
+            } else {
+                input.style.border = '1px solid #ddd';
+                continueBtn.disabled = false;
+                continueBtn.style.background = '#28a745';
+                errorDiv.style.display = 'none';
+            }
+        }
+
+        function useManualCount() {
+            const finalCount = parseInt(document.getElementById('manualCount').value);
+            if (finalCount >= 1 && finalCount <= 100) {
+                // Update the continue button with new count
+                const continueButton = document.querySelector('button[onclick*="showOrderSummary"]');
+                if (continueButton) {
+                    continueButton.setAttribute('onclick', `showOrderSummary('${finalCount} item(s) total')`);
+                    continueButton.innerHTML = `Continue (${finalCount} items)`;
+                }
+                
+                // Update the adjustment button default value
+                const adjustButton = document.querySelector('button[onclick*="toggleAdjustment"]');
+                if (adjustButton) {
+                    adjustButton.setAttribute('onclick', `toggleAdjustment(${finalCount})`);
+                }
+                
+                // Close the adjustment panel
+                toggleAdjustment();
+            }
+        }
+
+
+
+        async function proceedToPayment(itemCount, totalPrice, pickupDate = '', pickupTime = '', pickupAddress = '', specialInstructions = '', deliveryAddress = '') {
+            
+            const formattedPrice = totalPrice.toLocaleString('id-ID');
+            const orderNumber = 'CL' + Date.now().toString().slice(-6);
+            const currentDate = new Date().toLocaleDateString('id-ID', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            // Save to database
+            try {
+                const saveResponse = await fetch('https://demo.invalid/execute-api/prod/save-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'save-order',
+                        orderId: orderNumber,
+                        customerName: userName || 'Anonymous',
+                        customerPhone: userPhone || '',
+                        itemCount: itemCount,
+                        totalPrice: totalPrice,
+                        serviceType: selectedServiceType,
+                        deliveryType: selectedDeliveryType,
+                        deliveryFee: DELIVERY_FEES[selectedDeliveryType],
+                        pickupDate: pickupDate,
+                        pickupTime: pickupTime,
+                        pickupAddress: pickupAddress,
+                        deliveryAddress: deliveryAddress,
+                        specialInstructions: specialInstructions
+                    })
+                });
+                console.log('Order saved successfully');
+            } catch (error) {
+                console.error('Failed to save order:', error);
+            }
+            
+            // Trigger confetti
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.9 }
+            });
+            
+            // Additional confetti burst from center for better visibility
+            setTimeout(() => {
+                confetti({
+                    particleCount: 50,
+                    spread: 50,
+                    origin: { y: 0.8 }
+                });
+            }, 200);
+            
+            result.innerHTML = `
+                <div style="background: linear-gradient(135deg, #ecfdf5, #d1fae5); padding: 32px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); text-align: center;">
+                    <div style="font-size: 48px; margin-bottom: 16px;">✅</div>
+                    <h3 style="color: #065f46; font-size: 24px; font-weight: 700; margin-bottom: 8px;">Order confirmed (demo)</h3>
+                    <p style="color: #059669; margin-bottom: 32px;">Your laundry order has been confirmed</p>
+                    
+                    <div style="background: rgba(255, 255, 255, 0.8); padding: 24px; border-radius: 16px; margin-bottom: 24px; backdrop-filter: blur(8px); text-align: left;">
+                        <h4 style="color: #1e293b; font-size: 18px; font-weight: 600; margin-bottom: 16px; text-align: center;">📎 Digital Receipt</h4>
+                        
+                        <div style="margin-bottom: 12px;">
+                            <span style="color: #64748b;">Order Number:</span>
+                            <span style="float: right; color: #1e293b; font-weight: 600;">#${orderNumber}</span>
+                        </div>
+                        
+                        <div style="margin-bottom: 12px;">
+                            <span style="color: #64748b;">Date & Time:</span>
+                            <span style="float: right; color: #1e293b; font-weight: 600;">${currentDate}</span>
+                        </div>
+                        
+                        <hr style="border: none; height: 1px; background: #e2e8f0; margin: 16px 0;">
+                        
+                        <div style="margin-bottom: 12px;">
+                            <span style="color: #64748b;">Items Count:</span>
+                            <span style="float: right; color: #1e293b; font-weight: 600;">${itemCount} pieces (${categorizeItems(itemCount)})</span>
+                        </div>
+                        
+                        <div style="margin-bottom: 12px;">
+                            <span style="color: #64748b;">Service Type:</span>
+                            <span style="float: right; color: #1e293b; font-weight: 600;">${PRICING_TIERS[selectedServiceType].name}</span>
+                        </div>
+                        
+                        <div style="margin-bottom: 12px;">
+                            <span style="color: #64748b;">Estimated Time:</span>
+                            <span style="float: right; color: #1e293b; font-weight: 600;">${getServiceTime(itemCount, selectedServiceType)} day${getServiceTime(itemCount, selectedServiceType) > 1 ? 's' : ''}</span>
+                        </div>
+                        
+                        <div style="margin-bottom: 12px;">
+                            <span style="color: #64748b;">Price per Item:</span>
+                            <span style="float: right; color: #1e293b; font-weight: 600;">Rp ${PRICING_TIERS[selectedServiceType].price.toLocaleString('id-ID')}</span>
+                        </div>
+                        
+                        <hr style="border: none; height: 1px; background: #e2e8f0; margin: 16px 0;">
+                        
+                        <div style="background: rgba(16, 185, 129, 0.1); padding: 12px; border-radius: 8px;">
+                            <span style="color: #065f46; font-size: 18px; font-weight: 700;">Total (demo, no payment taken):</span>
+                            <span style="float: right; color: #059669; font-size: 20px; font-weight: 800;">Rp ${formattedPrice}</span>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+                        <button onclick="shareViaWhatsApp('${orderNumber}', ${itemCount}, '${formattedPrice}')" style="flex: 1; background: #25d366 !important; color: white !important; padding: 16px 24px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                            📱 Send via WhatsApp
+                        </button>
+                    </div>
+                    
+                    <button onclick="changeImage()" style="width: 100%; background: linear-gradient(135deg, #3b82f6, #2563eb) !important; color: white !important; padding: 16px 24px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);">
+                        🆕 Start New Order
+                    </button>
+                </div>
+            `;
+        }
+
+        let selectedTimeSlot = 'morning';
+        let isSameLocation = false;
+        
+        function showPickupScheduler(itemCount, totalPrice) {
+            const formattedPrice = totalPrice.toLocaleString('id-ID');
+            const serviceName = PRICING_TIERS[selectedServiceType].name;
+            const serviceTime = getServiceTime(itemCount, selectedServiceType);
+            
+            // Calculate delivery date from today + service time
+            const deliveryDate = new Date();
+            deliveryDate.setDate(deliveryDate.getDate() + serviceTime + 1);
+            const deliveryDateStr = deliveryDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+            
+            result.innerHTML = `
+                <div style="opacity: 0; transform: translateY(20px); transition: all 0.5s ease; color: #37474f;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding: 0 4px;">
+                        <button onclick="goBackToOrderSummary(${itemCount}, ${totalPrice})" style="background: none !important; color: #97b9cc; border: none; padding: 8px 12px; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 4px; font-weight: 500; border-radius: 8px; transition: all 0.2s;">
+                            ← Back
+                        </button>
+                        <h2 style="color: #37474f; font-size: 20px; font-weight: 700; margin: 0;">📅 Schedule Pickup</h2>
+                        <div style="width: 80px;"></div>
+                    </div>
+
+                    <div style="background: rgba(151, 185, 204, 0.1); color: #37474f; padding: 12px 20px; border-radius: 20px; text-align: center; font-size: 15px; font-weight: 600; margin-bottom: 32px;">
+                        ${serviceName} • ${itemCount} items • Rp ${formattedPrice}
+                    </div>
+                    
+                    <!-- Simple address input -->
+                    <div style="margin-bottom: 32px;">
+                        <h3 style="color: #37474f; font-size: 18px; font-weight: 700; margin: 0 0 16px 0;">📍 Pickup Address</h3>
+                        <div style="position: relative;">
+                            <textarea id="pickupAddress" placeholder="Enter your full address..." style="width: 100%; padding: 16px 20px; border: none; background: rgba(255, 255, 255, 0.85); border-radius: 16px; color: #37474f; font-size: 16px; min-height: 80px; resize: none; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; backdrop-filter: blur(8px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);"></textarea>
+                            <button onclick="detectPickupLocation()" style="position: absolute; bottom: 12px; right: 12px; background: #97b9cc; color: white; border: none; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                                📍 Use current location
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Modern date/time picker -->
+                    <div style="margin-bottom: 32px;">
+                        <h3 style="color: #37474f; font-size: 18px; font-weight: 700; margin: 0 0 16px 0;">📅 When should we pickup?</h3>
+                        
+                        <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+                            <button onclick="selectQuickDate('today')" id="quick-today" style="padding: 12px 20px; border: none; background: rgba(255, 255, 255, 0.85); color: #37474f; border-radius: 20px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; backdrop-filter: blur(8px); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);">Today</button>
+                            <button onclick="selectQuickDate('tomorrow')" id="quick-tomorrow" style="padding: 12px 20px; border: none; background: #97b9cc; color: white; border-radius: 20px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 8px rgba(151, 185, 204, 0.3);">Tomorrow</button>
+                            <button onclick="selectQuickDate('dayafter')" id="quick-dayafter" style="padding: 12px 20px; border: none; background: rgba(255, 255, 255, 0.85); color: #37474f; border-radius: 20px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; backdrop-filter: blur(8px); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);">Day After</button>
+                        </div>
+                        
+                        <input type="date" id="pickupDate" style="width: 100%; padding: 16px 20px; border: none; background: rgba(255, 255, 255, 0.85); border-radius: 16px; color: #37474f; font-size: 16px; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; backdrop-filter: blur(8px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); margin-bottom: 16px;">
+                        
+                        <div style="display: flex; gap: 8px;">
+                            <button onclick="selectTimeSlot('morning')" id="time-morning" style="flex: 1; padding: 16px 12px; border: none; background: #97b9cc; color: white; border-radius: 16px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; text-align: center; box-shadow: 0 2px 8px rgba(151, 185, 204, 0.3);">
+                                Morning (9-12)
+                            </button>
+                            <button onclick="selectTimeSlot('afternoon')" id="time-afternoon" style="flex: 1; padding: 16px 12px; border: none; background: rgba(255, 255, 255, 0.85); color: #37474f; border-radius: 16px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; text-align: center; backdrop-filter: blur(8px); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);">
+                                Afternoon (1-4)
+                            </button>
+                            <button onclick="selectTimeSlot('evening')" id="time-evening" style="flex: 1; padding: 16px 12px; border: none; background: rgba(255, 255, 255, 0.85); color: #37474f; border-radius: 16px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; text-align: center; backdrop-filter: blur(8px); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);">
+                                Evening (4-7)
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Contact info -->
+                    <div style="margin-bottom: 32px;">
+                        <h3 style="color: #37474f; font-size: 18px; font-weight: 700; margin: 0 0 16px 0;">📞 Contact Details</h3>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <input type="text" id="customerName" placeholder="Your name" style="width: 100%; padding: 16px 20px; border: none; background: rgba(255, 255, 255, 0.85); border-radius: 16px; color: #37474f; font-size: 16px; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; backdrop-filter: blur(8px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);">
+                            <div style="display: flex; gap: 12px;">
+                                <select id="countryCode" style="padding: 16px 20px; border: none; background: rgba(255, 255, 255, 0.85); border-radius: 16px; color: #37474f; font-size: 16px; cursor: pointer; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; backdrop-filter: blur(8px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);">
+                                    <option value="+62">🇮🇩 +62</option>
+                                    <option value="+60">🇲🇾 +60</option>
+                                    <option value="+65">🇸🇬 +65</option>
+                                    <option value="+66">🇹🇭 +66</option>
+                                    <option value="+1">🇺🇸 +1</option>
+                                </select>
+                                <input type="tel" id="contactPhone" placeholder="Phone number" style="flex: 1; padding: 16px 20px; border: none; background: rgba(255, 255, 255, 0.85); border-radius: 16px; color: #37474f; font-size: 16px; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; backdrop-filter: blur(8px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Optional notes -->
+                    <div style="margin-bottom: 32px;">
+                        <h3 style="color: #37474f; font-size: 18px; font-weight: 700; margin: 0 0 16px 0;">📝 Special Instructions (Optional)</h3>
+                        <textarea id="specialInstructions" placeholder="Building access, special requests, etc..." style="width: 100%; padding: 16px 20px; border: none; background: rgba(255, 255, 255, 0.85); border-radius: 16px; color: #37474f; font-size: 16px; min-height: 80px; resize: none; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; backdrop-filter: blur(8px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);"></textarea>
+                    </div>
+                    
+                    <!-- Delivery summary -->
+                    <div style="background: rgba(151, 185, 204, 0.1); color: #37474f; padding: 16px 20px; border-radius: 16px; font-size: 15px; font-weight: 500; margin-bottom: 24px; text-align: center;">
+                        🚚 We'll deliver back to same address on <strong>${deliveryDateStr}</strong>
+                    </div>
+                    
+                    <!-- Clean total -->
+                    <div style="text-align: center; margin-bottom: 24px;">
+                        <div style="color: #37474f; font-size: 32px; font-weight: 800; margin-bottom: 4px;">Rp ${formattedPrice}</div>
+                        <div style="color: #37474f; opacity: 0.7; font-size: 14px;">Service + Pickup & Delivery</div>
+                    </div>
+
+                    <button onclick="finalizeSchedule(${itemCount}, ${totalPrice})" style="width: 100%; background: linear-gradient(135deg, #97b9cc, #7fa8be); color: white; padding: 18px 24px; border: none; border-radius: 16px; font-size: 17px; font-weight: 700; cursor: pointer; transition: all 0.3s ease; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; box-shadow: 0 6px 20px rgba(151, 185, 204, 0.3);">
+                        💳 Continue to Payment
+                    </button>
+                </div>
+            `;
+            
+            // Set minimum date for pickup (today)
+            setTimeout(() => {
+                const today = new Date().toISOString().split('T')[0];
+                const pickupDateInput = document.getElementById('pickupDate');
+                if (pickupDateInput) {
+                    pickupDateInput.min = today;
+                    pickupDateInput.value = today;
+                }
+            }, 100);
+            
+            // Update delivery date initially
+            setTimeout(updateDeliveryDate, 100);
+            
+            // Animate fade-in
+            setTimeout(() => {
+                const card = result.querySelector('div');
+                if (card) {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }
+            }, 50);
+        }
+        
+        function goBackToOrderSummary(itemCount, totalPrice) {
+            showOrderSummary(`${itemCount} item(s) total`);
+        }
+        
+        function updateDeliveryDate() {
+            const pickupDate = document.getElementById('pickupDate').value;
+            if (pickupDate) {
+                const pickup = new Date(pickupDate);
+                const itemCountElement = document.querySelector('[style*="Final count"]');
+                const itemCount = itemCountElement ? parseInt(itemCountElement.textContent.match(/\d+/)[0]) : 8;
+                const serviceTime = getServiceTime(itemCount, selectedServiceType);
+                const deliveryDate = new Date(pickup);
+                deliveryDate.setDate(deliveryDate.getDate() + serviceTime);
+                
+                const deliveryDateStr = deliveryDate.toLocaleDateString('id-ID', { year: 'numeric', month: 'short', day: 'numeric' });
+                const deliveryElement = document.getElementById('calculated-delivery-date');
+                if (deliveryElement) {
+                    deliveryElement.textContent = deliveryDateStr;
+                }
+            }
+        }
+        
+        function selectTimeSlot(timeSlot) {
+            selectedTimeSlot = timeSlot;
+            ['morning', 'afternoon', 'evening'].forEach(slot => {
+                const btn = document.getElementById(`time-${slot}`);
+                if (btn) {
+                    if (slot === timeSlot) {
+                        btn.style.background = '#97b9cc';
+                        btn.style.color = 'white';
+                        btn.style.boxShadow = '0 2px 8px rgba(151, 185, 204, 0.3)';
+                    } else {
+                        btn.style.background = 'rgba(255, 255, 255, 0.85)';
+                        btn.style.color = '#37474f';
+                        btn.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.05)';
+                    }
+                }
+            });
+        }
+        
+        function selectQuickDate(dateType) {
+            const today = new Date();
+            let targetDate;
+            
+            if (dateType === 'today') {
+                targetDate = today;
+            } else if (dateType === 'tomorrow') {
+                targetDate = new Date(today);
+                targetDate.setDate(today.getDate() + 1);
+            } else if (dateType === 'dayafter') {
+                targetDate = new Date(today);
+                targetDate.setDate(today.getDate() + 2);
+            }
+            
+            document.getElementById('pickupDate').value = targetDate.toISOString().split('T')[0];
+            updateDeliveryDate();
+            
+            // Update button styles
+            ['today', 'tomorrow', 'dayafter'].forEach(type => {
+                const btn = document.getElementById(`quick-${type}`);
+                if (btn) {
+                    if (type === dateType) {
+                        btn.style.background = '#97b9cc';
+                        btn.style.color = 'white';
+                        btn.style.boxShadow = '0 2px 8px rgba(151, 185, 204, 0.3)';
+                    } else {
+                        btn.style.background = 'rgba(255, 255, 255, 0.85)';
+                        btn.style.color = '#37474f';
+                        btn.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.05)';
+                    }
+                }
+            });
+        }
+        
+        let isLocationDetected = false;
+        
+        function detectLocation() {
+            if (navigator.geolocation) {
+                const btn = event.target;
+                btn.innerHTML = '🔄 Detecting...';
+                btn.disabled = true;
+                
+                navigator.geolocation.getCurrentPosition((position) => {
+                    // Simulate reverse geocoding
+                    const mockAddress = 'Jl. Sudirman No. 123, Jakarta Pusat, DKI Jakarta 10220';
+                    
+                    document.getElementById('detectedAddress').textContent = mockAddress;
+                    document.getElementById('locationResult').style.display = 'block';
+                    document.getElementById('pickupAddress').style.display = 'none';
+                    
+                    btn.innerHTML = '✓ Location Detected';
+                    btn.style.background = 'rgba(16, 185, 129, 0.1)';
+                    btn.style.borderColor = 'rgba(16, 185, 129, 0.5)';
+                    
+                    isLocationDetected = true;
+                }, () => {
+                    alert('Location access denied. Please enter address manually.');
+                    btn.innerHTML = '📍 Detect Location';
+                    btn.disabled = false;
+                });
+            } else {
+                alert('Geolocation not supported by this browser.');
+            }
+        }
+        
+        function toggleManualAddress() {
+            document.getElementById('pickupAddress').style.display = 'block';
+            document.getElementById('locationResult').style.display = 'none';
+            isLocationDetected = false;
+            
+            const detectBtn = document.querySelector('[onclick="detectLocation()"]');
+            detectBtn.innerHTML = '📍 Detect Location';
+            detectBtn.style.background = 'rgba(151, 185, 204, 0.1)';
+            detectBtn.style.borderColor = 'rgba(151, 185, 204, 0.5)';
+            detectBtn.disabled = false;
+        }
+        
+        function clearLocation() {
+            toggleManualAddress();
+        }
+        
+        function validateName() {
+            const name = document.getElementById('customerName').value.trim();
+            const check = document.getElementById('nameCheck');
+            if (name.length >= 2) {
+                check.style.display = 'block';
+            } else {
+                check.style.display = 'none';
+            }
+        }
+        
+        function validatePhone() {
+            const phone = document.getElementById('contactPhone').value.trim();
+            const check = document.getElementById('phoneCheck');
+            if (phone.length >= 10) {
+                check.style.display = 'block';
+            } else {
+                check.style.display = 'none';
+            }
+        }
+        
+        function swapLocations() {
+            const pickupInput = document.getElementById('pickupAddress');
+            const deliveryInput = document.getElementById('deliveryAddress');
+            
+            const tempValue = pickupInput.value;
+            pickupInput.value = deliveryInput.value;
+            deliveryInput.value = tempValue;
+        }
+        
+        function toggleSameLocation() {
+            const checkbox = document.getElementById('sameLocation');
+            const deliveryInput = document.getElementById('deliveryAddress');
+            const pickupInput = document.getElementById('pickupAddress');
+            
+            isSameLocation = checkbox.checked;
+            
+            if (isSameLocation) {
+                deliveryInput.value = pickupInput.value;
+                deliveryInput.disabled = true;
+                deliveryInput.style.opacity = '0.5';
+                deliveryInput.style.background = 'var(--border-color)';
+            } else {
+                deliveryInput.disabled = false;
+                deliveryInput.style.opacity = '1';
+                deliveryInput.style.background = 'var(--card-bg)';
+            }
+        }
+        
+        function detectPickupLocation() {
+            if (navigator.geolocation) {
+                const btn = event.target;
+                btn.innerHTML = '🔄';
+                
+                navigator.geolocation.getCurrentPosition((position) => {
+                    // Simulate reverse geocoding with mock address
+                    const mockAddress = 'Jl. Sudirman No. 123, Jakarta Pusat, DKI Jakarta 10220';
+                    document.getElementById('pickupAddress').value = mockAddress;
+                    
+                    // If same location is checked, update delivery too
+                    if (isSameLocation) {
+                        document.getElementById('deliveryAddress').value = mockAddress;
+                    }
+                    
+                    btn.innerHTML = '🧭';
+                }, () => {
+                    alert('Location access denied');
+                    btn.innerHTML = '🧭';
+                });
+            } else {
+                alert('Geolocation not supported');
+            }
+        }
+        
+        function detectDeliveryLocation() {
+            if (isSameLocation) return; // Don't allow if same location is checked
+            
+            if (navigator.geolocation) {
+                const btn = event.target;
+                btn.innerHTML = '🔄';
+                
+                navigator.geolocation.getCurrentPosition((position) => {
+                    // Simulate reverse geocoding with mock address
+                    const mockAddress = 'Jl. Sudirman No. 123, Jakarta Pusat, DKI Jakarta 10220';
+                    document.getElementById('deliveryAddress').value = mockAddress;
+                    btn.innerHTML = '🧭';
+                }, () => {
+                    alert('Location access denied');
+                    btn.innerHTML = '🧭';
+                });
+            } else {
+                alert('Geolocation not supported');
+            }
+        }
+        
+        function finalizeSchedule(itemCount, totalPrice) {
+            const pickupAddress = document.getElementById('pickupAddress').value.trim();
+            const deliveryAddress = document.getElementById('deliveryAddress').value.trim();
+            const name = document.getElementById('customerName').value.trim();
+            const phone = document.getElementById('contactPhone').value.trim();
+            const instructions = document.getElementById('specialInstructions').value.trim();
+            
+            if (!pickupAddress) {
+                alert('Please enter pickup address');
+                return;
+            }
+            
+            if (!isSameLocation && !deliveryAddress) {
+                alert('Please enter delivery address');
+                return;
+            }
+            
+            const finalPickupAddress = pickupAddress;
+            const finalDeliveryAddress = isSameLocation ? pickupAddress : deliveryAddress;
+            
+            if (!name || name.length < 2) {
+                alert('Please enter your name');
+                return;
+            }
+            
+            if (!phone) {
+                alert('Please enter your phone number');
+                return;
+            }
+            
+            // Get pickup date
+            const pickupDate = document.getElementById('pickupDate').value;
+            if (!pickupDate) {
+                alert('Please select a pickup date');
+                return;
+            }
+            
+            // Store pickup info
+            const pickupData = {
+                date: pickupDate,
+                time: selectedTimeSlot,
+                pickupAddress: finalPickupAddress,
+                deliveryAddress: finalDeliveryAddress,
+                sameLocation: isSameLocation,
+                name,
+                phone: document.getElementById('countryCode').value + phone,
+                instructions,
+                itemCount,
+                totalPrice,
+                timestamp: Date.now()
+            };
+            
+            localStorage.setItem('lastPickup', JSON.stringify(pickupData));
+            
+            // Set global variables for payment
+            userName = name;
+            userPhone = phone;
+            
+            // Proceed to payment
+            proceedToPayment(itemCount, totalPrice, pickupDate, selectedTimeSlot, finalPickupAddress, instructions, finalDeliveryAddress);
+        }
+        
+        function selectService(serviceType) {
+            console.log('selectService called with:', serviceType);
+            selectedServiceType = serviceType;
+            
+            // Update button styles for minimalist list
+            ['economy', 'express', 'sameday'].forEach(type => {
+                const btn = document.getElementById(`${type}-btn`);
+                if (btn) {
+                    if (type === serviceType) {
+                        btn.style.setProperty('background', 'rgba(151, 185, 204, 0.1)', 'important');
+                        btn.style.setProperty('color', '#37474f', 'important');
+                        btn.style.borderColor = '#97b9cc';
+                        btn.style.borderWidth = '2px';
+                        btn.style.opacity = '1';
+                    } else {
+                        btn.style.setProperty('background', 'rgba(255, 255, 255, 0.4)', 'important');
+                        btn.style.setProperty('color', '#37474f', 'important');
+                        btn.style.borderColor = 'rgba(229, 231, 235, 0.5)';
+                        btn.style.borderWidth = '2px';
+                        btn.style.opacity = '0.6';
+                    }
+                }
+            });
+            
+            console.log('About to call updatePriceBreakdown');
+            // Update price breakdown
+            updatePriceBreakdown();
+        }
+        
+        function selectDelivery(deliveryType) {
+            console.log('selectDelivery called with:', deliveryType);
+            selectedDeliveryType = deliveryType;
+            
+            // Update button styles for delivery options
+            ['pickup', 'dropoff'].forEach(type => {
+                const btn = document.getElementById(`${type}-btn`);
+                if (btn) {
+                    if (type === deliveryType) {
+                        btn.style.setProperty('background', 'rgba(151, 185, 204, 0.1)', 'important');
+                        btn.style.setProperty('color', '#37474f', 'important');
+                        btn.style.borderColor = '#97b9cc';
+                        btn.style.borderWidth = '2px';
+                        btn.style.opacity = '1';
+                    } else {
+                        btn.style.setProperty('background', 'rgba(255, 255, 255, 0.4)', 'important');
+                        btn.style.setProperty('color', '#37474f', 'important');
+                        btn.style.borderColor = 'rgba(229, 231, 235, 0.5)';
+                        btn.style.borderWidth = '2px';
+                        btn.style.opacity = '0.6';
+                    }
+                }
+            });
+            
+            console.log('About to call updatePriceBreakdown from selectDelivery');
+            // Update price breakdown
+            updatePriceBreakdown();
+        }
+        
+        function updatePriceBreakdown() {
+            console.log('updatePriceBreakdown called');
+            
+            // Get item count from the displayed text - try multiple selectors
+            let itemCount = null;
+            
+            // Try to find in the order details section
+            const orderDetailsDiv = document.querySelector('div[style*="font-weight: 700"]');
+            if (orderDetailsDiv && orderDetailsDiv.textContent.includes('pieces')) {
+                const match = orderDetailsDiv.textContent.match(/(\d+)\s*pieces/);
+                if (match) {
+                    itemCount = parseInt(match[1]);
+                }
+            }
+            
+            // Fallback: search all text content
+            if (!itemCount) {
+                const allDivs = document.querySelectorAll('div');
+                for (const div of allDivs) {
+                    if (div.textContent.includes('pieces')) {
+                        const match = div.textContent.match(/(\d+)\s*pieces/);
+                        if (match) {
+                            itemCount = parseInt(match[1]);
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            console.log('Found item count:', itemCount);
+            if (!itemCount) {
+                console.log('No item count found, exiting updatePriceBreakdown');
+                return;
+            }
+            
+            const pricePerItem = PRICING_TIERS[selectedServiceType].price;
+            const deliveryFee = DELIVERY_FEES[selectedDeliveryType];
+            const itemsTotal = itemCount * pricePerItem;
+            const totalPrice = itemsTotal + deliveryFee;
+            
+            console.log('Calculated values:', {
+                selectedServiceType,
+                selectedDeliveryType,
+                pricePerItem,
+                deliveryFee,
+                itemsTotal,
+                totalPrice
+            });
+            
+            // Update service name in breakdown
+            const serviceNameElement = document.querySelector('[id="service-name"]');
+            if (serviceNameElement) {
+                serviceNameElement.textContent = `Service (${PRICING_TIERS[selectedServiceType].name}):`;
+                console.log('Updated service name');
+            } else {
+                console.log('Service name element not found');
+            }
+            
+            // Update service price
+            const servicePriceElement = document.getElementById('service-price');
+            if (servicePriceElement) {
+                servicePriceElement.textContent = `Rp ${pricePerItem.toLocaleString('id-ID')}`;
+                console.log('Updated service price');
+            } else {
+                console.log('Service price element not found');
+            }
+            
+            // Update items calculation
+            const itemsCalcElement = document.getElementById('items-calculation');
+            if (itemsCalcElement) {
+                itemsCalcElement.textContent = `Items (${itemCount} × Rp ${pricePerItem.toLocaleString('id-ID')}):`;
+                console.log('Updated items calculation');
+            } else {
+                console.log('Items calculation element not found');
+            }
+            
+            // Update items total
+            const itemsTotalElement = document.getElementById('items-total');
+            if (itemsTotalElement) {
+                itemsTotalElement.textContent = `Rp ${itemsTotal.toLocaleString('id-ID')}`;
+                console.log('Updated items total');
+            } else {
+                console.log('Items total element not found');
+            }
+            
+            // Update delivery fee
+            const deliveryFeeElement = document.getElementById('delivery-fee');
+            if (deliveryFeeElement) {
+                deliveryFeeElement.textContent = deliveryFee === 0 ? 'FREE' : 'Rp ' + deliveryFee.toLocaleString('id-ID');
+                console.log('Updated delivery fee');
+            } else {
+                console.log('Delivery fee element not found');
+            }
+            
+            // Update total price
+            const totalElement = document.getElementById('total-price');
+            if (totalElement) {
+                totalElement.textContent = `Rp ${totalPrice.toLocaleString('id-ID')}`;
+                console.log('Updated total price element to:', totalPrice);
+            } else {
+                console.log('Total price element not found');
+            }
+            
+            // Update continue button
+            const continueBtn = document.querySelector('[onclick*="showPickupScheduler"]');
+            if (continueBtn) {
+                continueBtn.setAttribute('onclick', `showPickupScheduler(${itemCount}, ${totalPrice})`);
+                console.log('Updated continue button with new price:', totalPrice);
+            } else {
+                console.log('Continue button not found');
+            }
+        }
+        
+        function shareViaWhatsApp(orderNumber, itemCount, formattedPrice) {
+            const pickupData = JSON.parse(localStorage.getItem('lastPickup') || '{}');
+            const customerName = userName || 'Customer';
+            
+            let message = `*CekLondri Receipt*\n\n`;
+            message += `Customer: ${customerName}\n`;
+            message += `Order: #${orderNumber}\n`;
+            message += `Items: ${itemCount} pieces\n`;
+            message += `Service: ${PRICING_TIERS[selectedServiceType].name}\n`;
+            message += `Total: Rp ${formattedPrice}\n`;
+            
+            if (pickupData.date) {
+                message += `\n*Pickup Scheduled*\n`;
+                message += `Date: ${pickupData.date}\n`;
+                message += `Time: ${pickupData.time}\n`;
+                message += `Address: ${pickupData.address}\n`;
+            }
+            
+            message += `\nDemo order, no payment was taken.`;
+            
+            const encodedMessage = encodeURIComponent(message);
+            const phoneNumber = userPhone || '';
+            window.open(`https://wa.me/${phoneNumber}?text=${encodedMessage}`, '_blank');
+        }
+
+        function showOrderSummary(aiResult) {
+            // Extract number from AI result
+            const match = aiResult.match(/(\d+)\s*item\(s\)/i);
+            if (match) {
+                const itemCount = parseInt(match[1]);
+                const category = categorizeItems(itemCount);
+                const serviceTime = getServiceTime(itemCount, selectedServiceType);
+                const pricePerItem = PRICING_TIERS[selectedServiceType].price;
+                const deliveryFee = DELIVERY_FEES[selectedDeliveryType] || DELIVERY_FEES.pickup;
+                const totalPrice = (itemCount * pricePerItem) + deliveryFee;
+                const formattedPrice = totalPrice.toLocaleString('id-ID');
+                const itemsTotal = (itemCount * pricePerItem).toLocaleString('id-ID');
+                
+                // Get user name if available
+                const titleText = userName ? `${userName}'s Order Summary` : 'Order Summary';
+                
+                result.innerHTML = `
+                    <div style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); padding: 32px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); border: 1px solid rgba(151, 185, 204, 0.3); opacity: 0; transform: translateY(20px); transition: all 0.5s ease; position: relative;">
+                        <!-- Enhanced Header -->
+                        <div style="display: flex; align-items: center; margin-bottom: 32px;">
+                            <button onclick="goBackToAnalysis()" style="background: rgba(151, 185, 204, 0.1); color: #97b9cc; border: 1px solid rgba(151, 185, 204, 0.3); padding: 10px 16px; border-radius: 12px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s ease; font-weight: 500;">
+                                ← Back
+                            </button>
+                            <div style="flex: 1; text-align: center;">
+                                <h1 style="color: #37474f; font-size: 28px; font-weight: 800; margin: 0; letter-spacing: -0.5px;">🧺 CekLondri</h1>
+                                <h2 style="color: #37474f; font-size: 20px; font-weight: 600; margin: 4px 0 0 0; opacity: 0.8;">📦 ${titleText}</h2>
+                            </div>
+                        </div>
+                        
+                        <!-- Order Details -->
+                        <div style="background: rgba(151, 185, 204, 0.1); padding: 20px; border-radius: 16px; margin-bottom: 32px; text-align: center;">
+                            <div style="font-size: 24px; margin-bottom: 8px;">👕</div>
+                            <div style="color: #37474f; font-size: 18px; font-weight: 700;">${itemCount} pieces (${category})</div>
+                            <div style="color: #37474f; opacity: 0.7; font-size: 14px; margin-top: 4px;">Ready for professional cleaning</div>
+                        </div>
+                        
+                        <!-- Service Selection -->
+                        <div style="margin-bottom: 32px;">
+                            <h3 style="color: #37474f; font-size: 18px; font-weight: 700; margin-bottom: 16px;">🚚 Choose Your Service</h3>
+                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                                <button onclick="selectService('economy')" id="economy-btn" style="padding: 20px; border: 2px solid #e5e7eb; border-radius: 16px; background: rgba(255, 255, 255, 0.9); color: #37474f; cursor: pointer; font-size: 16px; transition: all 0.2s; text-align: left; display: flex; justify-content: space-between; align-items: center; position: relative;">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <span style="font-size: 24px;">🐌</span>
+                                        <div>
+                                            <div style="font-weight: 700; margin-bottom: 4px; font-size: 18px;">Economy</div>
+                                            <div style="font-size: 14px; opacity: 0.7;">5 days • Best value</div>
+                                        </div>
+                                    </div>
+                                    <div style="font-weight: 700; color: #37474f; font-size: 16px;">Rp ${PRICING_TIERS.economy.price.toLocaleString('id-ID')}</div>
+                                </button>
+                                <button onclick="selectService('express')" id="express-btn" style="padding: 20px; border: 2px solid #97b9cc; border-radius: 16px; background: rgba(151, 185, 204, 0.1); color: #37474f; cursor: pointer; font-size: 16px; transition: all 0.2s; text-align: left; display: flex; justify-content: space-between; align-items: center; position: relative;">
+                                    <div style="position: absolute; top: -8px; right: 12px; background: #97b9cc; color: white; padding: 4px 12px; border-radius: 12px; font-size: 10px; font-weight: 700;">POPULAR</div>
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <span style="font-size: 24px;">🚚</span>
+                                        <div>
+                                            <div style="font-weight: 700; margin-bottom: 4px; font-size: 18px;">Express</div>
+                                            <div style="font-size: 14px; opacity: 0.7;">3 days • Most popular</div>
+                                        </div>
+                                    </div>
+                                    <div style="font-weight: 700; color: #37474f; font-size: 16px;">Rp ${PRICING_TIERS.express.price.toLocaleString('id-ID')}</div>
+                                </button>
+                                <button onclick="selectService('sameday')" id="sameday-btn" style="padding: 20px; border: 2px solid #e5e7eb; border-radius: 16px; background: rgba(255, 255, 255, 0.9); color: #37474f; cursor: pointer; font-size: 16px; transition: all 0.2s; text-align: left; display: flex; justify-content: space-between; align-items: center; position: relative;">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <span style="font-size: 24px;">⚡</span>
+                                        <div>
+                                            <div style="font-weight: 700; margin-bottom: 4px; font-size: 18px;">Same-Day</div>
+                                            <div style="font-size: 14px; opacity: 0.7;">1 day • Premium rush</div>
+                                        </div>
+                                    </div>
+                                    <div style="font-weight: 700; color: #37474f; font-size: 16px;">Rp ${PRICING_TIERS.sameday.price.toLocaleString('id-ID')}</div>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Delivery Method -->
+                        <div style="margin-bottom: 32px;">
+                            <h3 style="color: #37474f; font-size: 18px; font-weight: 700; margin-bottom: 16px;">📍 Delivery Method</h3>
+                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                                <button onclick="selectDelivery('pickup')" id="pickup-btn" style="padding: 20px; border: 2px solid #97b9cc; border-radius: 16px; background: rgba(151, 185, 204, 0.1); color: #37474f; cursor: pointer; font-size: 16px; transition: all 0.2s; text-align: left; display: flex; justify-content: space-between; align-items: center;">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <span style="font-size: 28px;">🚛</span>
+                                        <div>
+                                            <div style="font-weight: 700; margin-bottom: 4px; font-size: 18px;">Pickup & Delivery</div>
+                                            <div style="font-size: 14px; opacity: 0.7;">We collect and return to you</div>
+                                        </div>
+                                    </div>
+                                    <div style="font-weight: 700; color: #37474f; font-size: 16px;">Rp 10,000</div>
+                                </button>
+                                <button onclick="selectDelivery('dropoff')" id="dropoff-btn" style="padding: 20px; border: 2px solid #e5e7eb; border-radius: 16px; background: rgba(255, 255, 255, 0.9); color: #37474f; cursor: pointer; font-size: 16px; transition: all 0.2s; text-align: left; display: flex; justify-content: space-between; align-items: center;">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <span style="font-size: 28px;">📍</span>
+                                        <div>
+                                            <div style="font-weight: 700; margin-bottom: 4px; font-size: 18px;">Drop-off Only</div>
+                                            <div style="font-size: 14px; opacity: 0.7;">You bring clothes to us</div>
+                                        </div>
+                                    </div>
+                                    <div style="background: #10b981; color: white; padding: 6px 16px; border-radius: 20px; font-weight: 800; font-size: 14px;">FREE</div>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Price Breakdown -->
+                        <div style="background: rgba(255, 255, 255, 0.9); padding: 24px; border-radius: 16px; margin-bottom: 24px; border: 1px solid rgba(151, 185, 204, 0.2);">
+                            <h3 style="color: #37474f; font-size: 16px; font-weight: 700; margin-bottom: 16px;">💰 Price Breakdown</h3>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: #37474f; opacity: 0.8;" id="service-name">Service (${PRICING_TIERS[selectedServiceType].name}):</span>
+                                <span style="color: #37474f; font-weight: 600;" id="service-price">Rp ${pricePerItem.toLocaleString('id-ID')}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: #37474f; opacity: 0.8;" id="items-calculation">Items (${itemCount} × Rp ${pricePerItem.toLocaleString('id-ID')}):</span>
+                                <span style="color: #37474f; font-weight: 600;" id="items-total">Rp ${itemsTotal}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 16px;">
+                                <span style="color: #37474f; opacity: 0.8;">Delivery:</span>
+                                <span style="color: #37474f; font-weight: 600;" id="delivery-fee">${deliveryFee === 0 ? 'FREE' : 'Rp ' + deliveryFee.toLocaleString('id-ID')}</span>
+                            </div>
+                            <hr style="border: none; height: 1px; background: rgba(151, 185, 204, 0.3); margin: 16px 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="color: #37474f; font-size: 18px; font-weight: 800;">Total:</span>
+                                <span style="color: #37474f; font-size: 24px; font-weight: 800;" id="total-price">Rp ${formattedPrice}</span>
+                            </div>
+                        </div>
+                        
+                        <button onclick="showPickupScheduler(${itemCount}, ${totalPrice})" style="width: 100%; background: linear-gradient(135deg, #97b9cc, #7fa8be); color: white; padding: 18px 24px; border: none; border-radius: 16px; font-size: 17px; font-weight: 700; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 6px 20px rgba(151, 185, 204, 0.3);">
+                            📅 Continue to Schedule
+                        </button>
+                    </div>
+                `;
+                
+                // Animate fade-in
+                setTimeout(() => {
+                    const orderCard = result.querySelector('div');
+                    if (orderCard) {
+                        orderCard.style.opacity = '1';
+                        orderCard.style.transform = 'translateY(0)';
+                    }
+                }, 50);
+            } else {
+                result.innerHTML = '<div class="error">Error parsing item count</div>';
+            }
+        }
+    </script>
+</body>
+</html>

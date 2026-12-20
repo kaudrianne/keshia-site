@@ -7,6 +7,7 @@ year: "2025"
 tools: [Amazon Bedrock (Claude Sonnet 4), Lambda, API Gateway, DynamoDB, S3]
 featured: true
 order: 2
+interactive: /widgets/ceklondri/
 stats:
   - { value: "~30 sec", label: "to count, vs ~5 min by hand" }
   - { value: "90%", label: "within ±1 item on test set" }
@@ -33,6 +34,15 @@ CekLondri lets a vendor take one photo of the pile at drop-off. AI counts the it
 ![CekLondri result screen showing 9 items detected, with buttons to continue or adjust the count](./img/ceklondri-result.jpg)
 
 <p class="caption">The result screen. The vendor can accept the count or adjust it by hand, so the AI is never the final word.</p>
+
+### Try the flow
+
+This is the real MVP front end, running as a demo. Tap the sample pile, analyze it, and walk through the order to the receipt. The count is simulated and nothing is sent or saved.
+
+<figure class="widget widget-narrow">
+  <iframe src="/widgets/ceklondri/" style="height: 900px" loading="lazy" title="CekLondri MVP demo with a simulated AI count"></iframe>
+  <figcaption>Demo mode: simulated count, no uploads, no payment. <a href="/widgets/ceklondri/" target="_blank" rel="noopener">Open it full screen ↗</a></figcaption>
+</figure>
 
 A few design choices made it work in practice:
 
@@ -64,17 +74,46 @@ Counting is a fact that two people will argue about, so the AI could never be th
 | Accuracy on my test set | Not measured | Within ±1 item on 90% of test images |
 | Cost | Staff time | Under $16 per 1,000 counts |
 
+## Why now, and for whom
+
+In my pitch I framed the gap this way: customers in Indonesia already expect Gojek-style transparency, yet most laundry shops still count on paper. The figures I used (about 75% smartphone adoption, about 80% of shops counting manually) were market-context estimates in my deck, not numbers from my own survey. I also leaned on a 2025 SWOT study of Jakarta laundries (Tarigan) that found little systematic tracking of customer satisfaction.
+
+| | What they get |
+| --- | --- |
+| **Customers** | Peace of mind that the count is right, a faster drop-off, and pricing they can follow (per item or per kilo is a common source of confusion) |
+| **Vendors** | Less time arguing, fewer refunds given "to keep the peace", and a record that builds trust and repeat business |
+
+The business model I proposed was SaaS for vendors, priced per transaction or by monthly subscription, with later partnerships with boarding houses (*kos-kosan*) and apartments. The positioning mattered as much as the price: CekLondri doesn't compete with laundries. It removes their biggest bottleneck and plugs into how they already work.
+
 ## How it works
 
 A static site on S3 sends the photo through API Gateway to a Lambda function, which asks Amazon Bedrock (Claude Sonnet 4) to count the items. Orders are saved in DynamoDB.
 
 ![Architecture diagram: mobile browser to S3 static site, API Gateway, Lambda, Bedrock, and DynamoDB](./img/ceklondri-architecture.jpg)
 
-At 1,000 counts a month, the whole thing costs under $16 to run, almost all of it the AI calls. That's small next to the cost of one customer who never comes back.
+Behind the single count, the Lambda function calls Bedrock three times and the front end keeps the most common answer. If a photo isn't laundry, it's rejected before a number is shown.
+
+| At 1,000 counts a month | Cost |
+| --- | --- |
+| Bedrock (Claude Sonnet) image analyses | $15.00 |
+| Lambda compute (512 MB, about 10 sec each) | $0.83 |
+| API Gateway | about $0.10 |
+| S3 static hosting | $0.02 |
+| **Total** | **about $16** |
+
+Almost all of it is the AI calls. That's small next to the cost of one customer who never comes back.
 
 ## How it came together
 
-The idea started over a lunch one-on-one with my mentor. From there I followed Amazon's Working Backwards process: a press release and FAQ first, revised until the customer problem was sharp, then design, then code. I'd never built a full app before, so I learned to build with AI coding tools along the way, then spent the last stretch fixing bugs, adding image compression, connecting the database, and demoing to Solutions Architects for feedback. I presented the final version, including the business case and costs, to 20+ Solutions Architects.
+| When (2025) | What happened |
+| --- | --- |
+| 21 July | The idea came up over a lunch one-on-one with my mentor |
+| 25–28 July | Drafted and revised the Working Backwards PR/FAQ, a two-pager written as if the product had already launched |
+| 1 Aug | First design and architecture pass, and my first time building with AI coding tools |
+| 11–19 Aug | Debugging, polishing the interface, and rounds of demos to Solutions Architects for feedback |
+| 21–25 Aug | Final capstone presentation to 20+ Solutions Architects, covering the problem, a live demo, the architecture, and the costs |
+
+I'd never built a full app before. The PR/FAQ forced me to write down the customer problem before any code, and the code came faster once the problem was sharp.
 
 ## What I'd do next
 
