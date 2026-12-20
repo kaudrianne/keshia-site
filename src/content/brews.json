@@ -84,5 +84,24 @@
     "preinfusion_s": 5,
     "shot_s": 28,
     "note": "Sweet, bold, body"
+  },
+  {
+    "id": "09",
+    "roastery": "North Fork",
+    "grinder": "Kin",
+    "clicks": 34,
+    "dose_g": 17,
+    "yield_g": 30,
+    "shot_s": 15
+  },
+  {
+    "id": "10",
+    "date": "2026-12-07",
+    "roastery": "Sought & Found",
+    "grinder": "Kin",
+    "clicks": 33,
+    "dose_g": 16,
+    "yield_g": 32,
+    "preinfusion_s": 5
   }
 ]

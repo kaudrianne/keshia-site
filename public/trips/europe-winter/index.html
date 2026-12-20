@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Europe Winter Journey</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<meta name="claude:search" content="A live day-by-day companion for a 17-day winter tour through Germany, Austria, Switzerland and France. Pick a day from a calendar strip to see a short timeline, drive time, free time, meals still to find and the night's hotel, with live local time. Greets the traveler by name. Clean off-white with maroon accents, like an Apple Calendar or Notion travel planner.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf7f2,#161311);--card:light-dark(#ffffff,#201b18);--ink:light-dark(#1f1a17,#f2ece6);--mute:light-dark(#8a7f76,#a39a91);--line:light-dark(#ece5dc,#2e2723);--soft:light-dark(#f3ede5,#2a2320);--acc:light-dark(#7a1f2b,#e59aa4);--on:light-dark(#fff,#161311)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.08}
+a{color:var(--acc);text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.w{max-width:680px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+#strip{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+#days{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scroll-snap-type:x proximity;scrollbar-width:none;max-width:680px;margin:0 auto}
+#days::-webkit-scrollbar{display:none}
+.dc{flex:none;scroll-snap-align:center;width:58px;min-height:64px;border:0;border-radius:14px;background:transparent;display:grid;place-items:center;padding:6px 0;gap:0}
+.dc small{font-size:11px;color:var(--mute);font-weight:500}
+.dc b{font-size:19px;font-weight:600}
+.dc i{font-style:normal;font-size:10px;color:var(--mute);max-width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc.t b{color:var(--acc)}
+.dc.p{opacity:.55}
+.dc.t::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--acc)}
+.dc.on::after{background:var(--on)}
+.dc.on{background:var(--acc);color:var(--on)}
+.dc.on small,.dc.on i,.dc.on b{color:var(--on)}
+</style>
+<nav id="strip" aria-label="Trip days"><div id="days"></div></nav>
+
+<style>
+header{padding:16px 0 6px}
+.nv{display:flex;gap:6px}
+.nv button{min-width:44px;min-height:36px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 12px;font-size:15px;font-weight:600}
+.nv button:disabled{opacity:.35}
+.ey{font-size:13px;color:var(--mute);font-weight:600}
+h1{font-size:clamp(34px,9vw,46px);margin:4px 0 6px}
+.sub{color:var(--mute);font-size:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.ch{font-size:13px;font-weight:600;border-radius:999px;padding:5px 11px;background:var(--soft)}
+.ch.a{background:var(--acc);color:var(--on)}
+.clk{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--mute)}
+.clk b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.clk a{font-size:13px}
+</style>
+<header class="w">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><div id="hi" style="font-size:15px;font-weight:600;color:var(--acc)">Hi, Keshia</div><div class="nv"><button id="pv" aria-label="Previous day">‹</button><button id="td">Today</button><button id="nx" aria-label="Next day">›</button></div></div>
+ <div class="ey" id="ey"></div>
+ <h1 id="ti"></h1>
+ <div class="sub" id="su"></div>
+ <div class="chips" id="chips"></div>
+ <div class="clk" id="clk"></div>
+</header>
+
+<style>
+.sec{margin-top:22px}
+.lbl{font-size:13px;font-weight:600;color:var(--mute);margin:0 4px 6px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:4.4em minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row time{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.row .tt{font-weight:500}
+.row .pl{font-size:13px;color:var(--mute)}
+.row .go{font-size:14px;font-weight:600;white-space:nowrap}
+.row.past{opacity:.45}
+.row.nx{background:color-mix(in srgb,var(--acc) 9%,var(--card))}
+.row.nx time{color:var(--acc);font-weight:600}
+.row.pick .tt::after{content:"★";color:var(--acc);font-size:12px;margin-left:6px}
+.kv{display:grid;grid-template-columns:6.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line)}
+.kv:first-child{border-top:0}
+.kv .k{color:var(--mute);font-size:15px}
+.kv .s{font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--soft);justify-self:start}
+.kv .s.f{background:transparent;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.kv .s.r{background:var(--acc);color:var(--on)}
+.hint{font-size:13px;color:var(--mute);margin:6px 4px 0}
+</style>
+<main class="w">
+ <div class="sec"><div class="lbl">Plan</div><div class="grp" id="plan"></div><div class="hint" id="note"></div></div>
+ <div class="sec"><div class="lbl">Meals</div><div class="grp" id="meals"></div></div>
+ <div class="sec" id="hsec"><div class="lbl">Tonight</div><div class="grp" id="hotel"></div></div>
+</main>
+
+<style>
+.more{margin-top:30px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+summary{list-style:none;padding:14px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;min-height:48px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"›";color:var(--mute);font-size:20px;transition:transform .2s}
+details[open] summary::after{transform:rotate(90deg)}
+.in{padding:0 14px 14px}
+.base{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:9px 0;border-top:1px solid var(--line)}
+.base:first-child{border-top:0}
+.base span{color:var(--mute);font-size:14px}
+.leg{font-size:13px;color:var(--acc);font-weight:600;padding:2px 0 2px 10px;border-left:2px solid var(--acc);margin:2px 0}
+.bar{display:grid;grid-template-columns:3.6em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.bar .t{height:10px;border-radius:5px;background:var(--acc)}
+.bar .t.tr{background:light-dark(#c9a58f,#8e6a55)}
+.bar .h{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.todo{margin:0;padding:0;list-style:none}
+.todo li{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.todo li:first-child{border-top:0}
+.todo input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin-top:1px}
+footer{color:var(--mute);font-size:12px;padding:16px 0 48px}
+</style>
+<section class="w more">
+ <details><summary>Route &amp; hotels</summary><div class="in" id="route"></div></details>
+ <details><summary>Drive times</summary><div class="in" id="drive"></div></details>
+ <footer><a href="/trips">← All trips</a> · Grande Tour itinerary, 3 Dec 2026 · ★ = your own picks · All times are local to where you are that day</footer>
+</section>
+
+<script>
+{
+const Z={DE:'Europe/Berlin',AT:'Europe/Vienna',CH:'Europe/Zurich',FR:'Europe/Paris',SIN:'Asia/Singapore',JKT:'Asia/Jakarta',NY:'America/New_York'};
+const M=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const H={mu:['Courtyard Munich City Center','Schwanthalerstrasse 37, Munich','+49 89 54884880'],
+ sa:['Sheraton Grand Salzburg','Auerspergstrasse 4, Salzburg','+43 662 889990'],
+ in:['Metropole Hotel','Höheweg 37, Interlaken','+41 33 828 66 66'],
+ ge:['Warwick Geneva','Rue de Lausanne 14, Genève','+41 22 716 80 00'],
+ pa:['Quartier Libre Opéra · room only','17 Rue de Caumartin, Paris','+33 1 59 13 14 83']};
+// plan row: [time, title, place?, mapQuery?, iso?, pick?]
+const D=[
+{d:'2026-12-18',w:'Fri',tz:'DE',c:'Munich',s:'Free day until the group lands',drive:'',free:'All day',
+ p:[['07:00','Land MUC · UA 30','','', '2026-12-18T07:00+01:00'],
+ ['08:30','Drop bags at hotel','Schwanthalerstr. 37','Courtyard by Marriott Munich City Center'],
+ ['09:30','Suuapinga Café & Bakery','Müllerstr. 46 · Glockenbach','Suuapinga Café Bakery Müllerstraße 46 München','',1],
+ ['11:00','Coffee · Man versus Machine','Müllerstr. · Glockenbach','Man versus Machine Coffee Müllerstraße München','',1],
+ ['12:00','Viktualienmarkt → Marienplatz','Old town walk','Viktualienmarkt München'],
+ ['13:30','Lunch · Petit Fritz','Hohenzollernstr. 9 · Schwabing','Petit Fritz Hohenzollernstraße 9 München','',1],
+ ['15:30','Coffee · Standl 20','Elisabethmarkt · Schwabing','Standl 20 München','',1],
+ ['16:30','Christmas market','Marienplatz · open till 21:00','Christkindlmarkt Marienplatz München','',1],
+ ['19:10','Group lands MUC · SQ 368','','','2026-12-18T19:10+01:00'],
+ ['~20:30','Meet group at hotel','','']],
+ note:'Backup coffee near Glockenbach: Vits der Kaffee (Rumfordstr. 49). Market is best after dark (~16:30).',
+ m:{b:['f','Suuapinga'],l:['f','Petit Fritz'],dn:['f','Market stalls or near hotel','Schwanthalerstrasse 37 Munich']},h:'mu'},
+{d:'2026-12-19',w:'Sat',tz:'DE',c:'Innsbruck → Salzburg',s:'Bus day into Austria',drive:'Bus 2.5h + 2.5h',
+ p:[['Morning','Bus to Innsbruck','~2.5h'],['Midday','Golden Roof · Old Town','Innsbruck','Goldenes Dachl Innsbruck'],['Afternoon','Bus to Salzburg','~2.5h'],['Evening','Check in','Sheraton Grand Salzburg','Sheraton Grand Salzburg']],
+ m:{b:['i'],l:['f','Innsbruck Old Town','Innsbruck Altstadt'],dn:['f','Salzburg','Auerspergstrasse 4 Salzburg']},h:'sa'},
+{d:'2026-12-20',w:'Sun',tz:'AT',c:'Hallstatt',s:'Lake village day trip',drive:'Bus 2h each way',free:'Afternoon in the village',
+ p:[['Morning','Bus to Hallstatt','~2h'],['Midday','Funicular · Salt Mine · Skywalk','Salzwelten','Salzwelten Hallstatt'],['Afternoon','Free in Hallstatt','','Hallstatt Marktplatz'],['Evening','Back to Salzburg','~2h']],
+ m:{b:['i'],l:['f','Hallstatt','Hallstatt'],dn:['f','Salzburg','Salzburg Altstadt']},h:'sa'},
+{d:'2026-12-21',w:'Mon',tz:'AT',c:'Salzburg',s:'City day + Christmas market',drive:'City bus',free:'Evening',
+ p:[['Morning','Mirabell Garden · Mozart’s Birthplace','','Mirabellgarten Salzburg'],['Midday','Getreidegasse','Shopping street','Getreidegasse Salzburg'],['Afternoon','Hohensalzburg Fortress','City view','Festung Hohensalzburg'],['Evening','Christmas market','Domplatz & Residenzplatz','Salzburger Christkindlmarkt Domplatz']],
+ m:{b:['i'],l:['f','Old town','Salzburg Altstadt'],dn:['f','Near Domplatz','Domplatz Salzburg']},h:'sa'},
+{d:'2026-12-22',w:'Tue',tz:'AT',c:'Interlaken',s:'Longest drive, into Switzerland',drive:'Bus 7h',free:'Evening stroll',
+ p:[['Morning','Bus to Interlaken','~7h'],['Midday','Lunch stop en route'],['Evening','Check in · stroll','Metropole Hotel','Hotel Metropole Interlaken']],
+ m:{b:['i'],l:['f','Rest stop'],dn:['f','Interlaken','Höheweg Interlaken']},h:'in'},
+{d:'2026-12-23',w:'Wed',tz:'CH',c:'Aletsch Glacier',s:'Gondola up to the glacier view',drive:'Bus 2h each way',
+ p:[['Morning','Bus to Mörel','~2h'],['Midday','Gondola → Riederalp → Moosfluh','Glacier viewpoint','Moosfluh Riederalp'],['Evening','Back to Interlaken','~2h']],
+ m:{b:['i'],l:['f','Riederalp','Riederalp'],dn:['f','Interlaken','Höheweg Interlaken']},h:'in'},
+{d:'2026-12-24',w:'Thu',tz:'CH',c:'Gstaad',s:'Christmas Eve · dinner booked',drive:'Bus 2h each way',hol:1,
+ p:[['Morning','Bus to Gstaad','~2h'],['Midday','Gstaad village','Shops may close early','Gstaad Promenade'],['Afternoon','Back to Interlaken','~2h'],['19:00','Dinner · Top o’Met','Metropole Hotel','Hotel Metropole Interlaken','2026-12-24T19:00+01:00']],
+ m:{b:['i'],l:['f','Gstaad','Gstaad Promenade'],dn:['r','Top o’Met 19:00']},h:'in'},
+{d:'2026-12-25',w:'Fri',tz:'CH',c:'Montreux',s:'Christmas Day on Lake Geneva',drive:'Bus 3h each way',hol:1,
+ p:[['Morning','Bus to Montreux','~3h'],['Midday','Château de Chillon','','Château de Chillon'],['Afternoon','Promenade · Freddie Mercury statue · Old Town','','Freddie Mercury Statue Montreux'],['Evening','Back to Interlaken','~3h']],
+ m:{b:['i'],l:['f','Montreux','Montreux lakeside'],dn:['f','Interlaken','Höheweg Interlaken']},h:'in'},
+{d:'2026-12-26',w:'Sat',tz:'CH',c:'Geneva',s:'Lake, old town, Christmas market',drive:'Bus 3h',free:'Afternoon & evening',
+ p:[['Morning','Bus to Geneva','~3h'],['Afternoon','Jet d’Eau · Old Town','','Jet d\'Eau Genève'],['Evening','Noël au Quai','Quai du Mont-Blanc','Noël au Quai Genève']],
+ m:{b:['i'],l:['f','Geneva','Geneva Vieille Ville'],dn:['f','Quai du Mont-Blanc','Quai du Mont-Blanc Genève']},h:'ge'},
+{d:'2026-12-27',w:'Sun',tz:'CH',c:'Geneva → Paris',s:'TGV to Paris · bags go by bus',drive:'TGV 3h15',free:'Morning',
+ p:[['Morning','Free · bags leave by bus'],['14:27','TGV Lyria SN 9774','Gare Cornavin, across from hotel','Gare Cornavin Genève','2026-12-27T14:27+01:00'],['17:42','Arrive Paris · pickup','','','2026-12-27T17:42+01:00'],['Evening','Free in Paris']],
+ m:{b:['i'],l:['f','Near the station','Gare Cornavin Genève'],dn:['f','Opéra','Rue de Caumartin Paris']},h:'pa'},
+{d:'2026-12-28',w:'Mon',tz:'FR',c:'Disneyland / La Vallée',s:'Group splits by interest',drive:'Van ~1h each way',
+ p:[['Morning','Van to Disneyland or La Vallée','Confirm your group'],['Day','Park or outlet','','La Vallée Village'],['Evening','Back to Paris']],
+ m:{b:['f','Near hotel','Rue de Caumartin Paris'],l:['f','At the venue','Val d\'Europe'],dn:['f','Opéra','Opéra Paris 9e']},h:'pa'},
+{d:'2026-12-29',w:'Tue',tz:'FR',c:'Normandy',s:'Rouen, Deauville, Trouville',drive:'Van ~3h each way',
+ p:[['Morning','Van to Rouen','~2.5–3h'],['Midday','Rouen old town','','Rouen centre'],['Afternoon','Deauville & Trouville-sur-Mer','','Trouville-sur-Mer'],['Evening','Back to Paris','~3h']],
+ m:{b:['f','Near hotel','Rue de Caumartin Paris'],l:['f','Trouville','Trouville-sur-Mer'],dn:['f','Opéra','Opéra Paris 9e']},h:'pa'},
+{d:'2026-12-30',w:'Wed',tz:'FR',c:'Paris',s:'Free day',drive:'',free:'All day',
+ p:[['All day','Free program']],
+ m:{b:['f','Near hotel','Rue de Caumartin Paris'],l:['f','Paris','Paris'],dn:['f','Paris','Paris']},h:'pa'},
+{d:'2026-12-31',w:'Thu',tz:'FR',c:'Paris',s:'Free day · NYE dinner booked',drive:'',free:'Daytime',
+ p:[['Day','Free · Eiffel, Champs-Élysées, Lafayette','','Galeries Lafayette Haussmann'],['19:00','NYE dinner · DOMA','11 Rue Godot de Mauroy','11 Rue Godot de Mauroy Paris','2026-12-31T19:00+01:00']],
+ m:{b:['f','Near hotel','Rue de Caumartin Paris'],l:['f','Paris','Paris'],dn:['r','DOMA 19:00']},h:'pa'},
+{d:'2027-01-01',w:'Fri',tz:'FR',c:'La Vallée Village',s:'Shopping · New Year’s Day',drive:'Van 1h each way',free:'Your pace',hol:1,
+ p:[['Morning','Van to La Vallée','~1h'],['Day','Shop or relax','Check holiday hours','La Vallée Village'],['Evening','Back to Paris']],
+ m:{b:['f','Near hotel','Rue de Caumartin Paris'],l:['f','La Vallée','La Vallée Village'],dn:['f','Opéra','Opéra Paris 9e']},h:'pa'},
+{d:'2027-01-02',w:'Sat',tz:'FR',c:'Paris → Singapore',s:'Group flies home',drive:'Bus to CDG',
+ p:[['Morning','Check out · bus to CDG'],['10:20','SQ 335 departs CDG','','','2027-01-02T10:20+01:00'],['06:10+1','Land Singapore','','','2027-01-03T06:10+08:00']],
+ m:{b:['f','CDG','Charles de Gaulle Airport'],l:['a'],dn:['a']},h:null},
+{d:'2027-01-03',w:'Sun',tz:'SIN',c:'Jakarta',s:'Last hop',drive:'',
+ p:[['07:40','SQ 952 departs SIN','','','2027-01-03T07:40+08:00'],['08:30','Land Jakarta','','','2027-01-03T08:30+07:00']],
+ m:{},h:null}];
+const START=new Date('2026-12-17T17:00-05:00');
+const ymd=(z,t=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:z,year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
+const tm=z=>new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'}).format(new Date());
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dd=s=>{const[y,m,d]=s.split('-');return [+d,MO[m-1]]};
+const cur=()=>{const n=new Date();if(n<START)return 0;for(let i=D.length-1;i>=0;i--)if(ymd(Z[D[i].tz],n)>=D[i].d)return i;return 0};
+const $=i=>document.getElementById(i);
+let sel=null;
+const hm=location.hash.match(/^#day-(\d+)$/);if(hm)sel=Math.min(D.length,Math.max(1,+hm[1]))-1;
+function strip(i,ci){
+ $('days').innerHTML=D.map((x,k)=>{const[d,m]=dd(x.d);return `<button class="dc${k===i?' on':''}${k===ci?' t':''}${k<ci?' p':''}" data-i="${k}" aria-label="Day ${k+1}, ${x.w} ${d} ${m}, ${x.c}"><small>${x.w}</small><b>${d}</b><i>${x.c.split(' ')[0]}</i></button>`}).join('');
+ const b=$('days').children[i];if(b&&strip.last!==i)$('days').scrollTo({left:b.offsetLeft-$('days').clientWidth/2+b.clientWidth/2});strip.last=i;
+}
+function draw(){
+ const ci=cur(),i=sel??ci,x=D[i],n=new Date(),[d,m]=dd(x.d);
+ strip(i,ci);
+ {const hr=+new Intl.DateTimeFormat('en-GB',{timeZone:Z[x.tz],hour:'2-digit',hourCycle:'h23'}).format(n);$('hi').textContent=(hr<5?'Good night':hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+', Keshia';}
+ $('ey').textContent=`Day ${i+1} of 17 · ${x.w}, ${d} ${m}${i===ci?' · Today':i<ci?' · Done':''}`;
+ $('pv').disabled=i<=0;$('nx').disabled=i>=D.length-1;$('td').disabled=i===ci;
+ $('ti').textContent=x.c;$('su').textContent=x.s;
+ $('chips').innerHTML=[x.drive?`<span class="ch">${x.drive}</span>`:'',x.free?`<span class="ch a">Free · ${x.free}</span>`:'',x.hol?'<span class="ch">Holiday hours</span>':''].join('');
+ const lz=Z[x.tz],ln={DE:'Munich',AT:'Salzburg',CH:'Switzerland',FR:'Paris',SIN:'Singapore'}[x.tz];
+ $('clk').innerHTML=`<span><b>${tm(lz)}</b> ${ln}</span><span><b>${tm(Z.NY)}</b> New York</span><span><b>${tm(Z.JKT)}</b> Jakarta</span>`;
+ let nx=false;
+ $('plan').innerHTML=x.p.map(([t,ti,pl,q,iso,pk])=>{let c=pk?' pick':'';
+  if(i===ci&&/^\d/.test(t)){const at=iso?new Date(iso):(()=>{const[h,mi]=t.replace('~','').split(':');return new Date(`${x.d}T${h.padStart(2,'0')}:${mi}+01:00`)})();if(at<n-36e5)c+=' past';else if(!nx){c+=' nx';nx=true}}
+  return `<div class="row${c}"><time>${t}</time><div><div class="tt">${ti}</div>${pl?`<div class="pl">${pl}</div>`:''}</div>${q?`<a class="go" href="${M(q)}" target="_blank" rel="noopener">Map</a>`:'<span></span>'}</div>`}).join('');
+ $('note').textContent=x.note||'';
+ const ml=[['Breakfast','b','breakfast near '],['Lunch','l','lunch near '],['Dinner','dn','dinner near ']];
+ const mm=x.m;
+ $('meals').innerHTML=(mm.b||mm.l||mm.dn?ml.map(([k,f,pre])=>{const v=mm[f];if(!v)return '';
+  const [s,w,q]=v;const st={i:['','Hotel'],f:['f','Find'],r:['r','Booked'],a:['','On flight']}[s];
+  const link=s==='f'&&(q||w)?`<a href="${M(q?pre+q:w)}" target="_blank" rel="noopener">${q?'Search':'Map'}</a>`:'<span></span>';
+  return `<div class="kv"><span class="k">${k}</span><span><span class="s ${st[0]}">${st[1]}</span>${w?` <span style="font-size:14px">${w}</span>`:''}</span>${link}</div>`}).join(''):'')+
+  `<div class="kv"><span class="k">Coffee</span><span style="font-size:14px;color:var(--mute)">Specialty, nearby</span><a href="${M('specialty coffee near '+(x.h?H[x.h][1]:x.c))}" target="_blank" rel="noopener">Search</a></div>`;
+ $('hsec').style.display=x.h?'':'none';
+ if(x.h){const[h,a,p]=H[x.h];$('hotel').innerHTML=`<div class="kv"><span class="k">Hotel</span><span style="font-weight:500">${h}</span><span></span></div><div class="kv"><span class="k">Address</span><span style="font-size:14px">${a}</span><a href="${M(a)}" target="_blank" rel="noopener">Map</a></div><div class="kv"><span class="k">Phone</span><span style="font-size:14px">${p}</span><span></span></div>`}
+}
+$('days').addEventListener('click',e=>{const b=e.target.closest('.dc');if(!b)return;const k=+b.dataset.i;sel=k===cur()?null:k;history.replaceState(null,'',sel===null?location.pathname+location.search:'#day-'+(k+1));draw();scrollTo({top:0})});
+const go=k=>{sel=k===cur()?null:k;history.replaceState(null,'',sel===null?location.pathname+location.search:'#day-'+(k+1));draw();scrollTo({top:0})};
+$('pv').onclick=()=>go(Math.max(0,(sel??cur())-1));$('nx').onclick=()=>go(Math.min(D.length-1,(sel??cur())+1));$('td').onclick=()=>go(cur());
+addEventListener('hashchange',()=>{const h=location.hash.match(/^#day-(\d+)$/);sel=h?Math.min(D.length,Math.max(1,+h[1]))-1:null;draw()});
+// overview
+const B=[['Munich','Night 1','mu'],['Salzburg','Nights 2–4','sa'],['Interlaken','Nights 5–8','in'],['Geneva','Night 9','ge'],['Paris','Nights 10–15','pa']],L=['Bus 5h via Innsbruck','Bus 7h','Bus 3h','TGV 3h15'];
+$('route').innerHTML=B.map((b,k)=>`<div class="base"><div><b>${b[0]}</b><br><span>${H[b[2]][0]}</span></div><span>${b[1]}</span></div>${k<4?`<div class="leg">${L[k]}</div>`:''}`).join('');
+const R=[[2,5],[3,4],[5,7],[6,4],[7,4],[8,6],[9,3],[10,3.25,1],[11,2],[12,6],[15,2]];
+$('drive').innerHTML=R.map(([d,h,t])=>`<div class="bar"><span>Day ${d}</span><div><div class="t${t?' tr':''}" style="width:${h/7*100}%"></div></div><span class="h">${h===3.25?'3¼':h}h</span></div>`).join('')+'<p class="hint">~43h bus/van total + 3¼h TGV. Day 11 estimated.</p>';
+draw();setInterval(draw,30000);
+}
+</script>
+</body>
+</html>

@@ -101,7 +101,7 @@ const favorites = food.favorites
             <path d={path} />
             {pts.map(([x, y]) => <circle cx={x} cy={y} r="3.5" />)}
           </svg>
-          <span class="sub">{withClicks[0]?.clicks} → {withClicks[withClicks.length - 1]?.clicks} clicks, going finer</span>
+          <span class="sub">{cMax} → {cMin} clicks range · now {withClicks[withClicks.length - 1]?.clicks}</span>
         </div>
       </div>
 

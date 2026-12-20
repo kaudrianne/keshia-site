@@ -10,6 +10,14 @@ const trips = (await getCollection('trips')).sort((a, b) => a.data.order - b.dat
     <p class="lede">Short, shareable itineraries: one page per trip, easy to copy for friends and family.</p>
   </section>
   <section class="wrap list">
+    <a class="card trip" href="/trips/europe-winter/">
+      <span class="emo" aria-hidden="true">❄️</span>
+      <div>
+        <p class="label">Germany · Austria · Switzerland · France · 18 Dec – 3 Jan</p>
+        <h3>Europe winter journey, live</h3>
+        <p>17 days, day by day: today's plan, local time, drive hours and where to eat.</p>
+      </div>
+    </a>
     {trips.map((t) => (
       <a class="card trip" href={`/trips/${t.id}/`}>
         <span class="emo" aria-hidden="true">{t.data.emoji}</span>
