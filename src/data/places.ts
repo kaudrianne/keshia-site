@@ -1,79 +1,137 @@
-// Places I've been in Europe, one entry per trip, stops in the order we went.
+// Places I've been in Europe, told as a ride: one trip after another, stop by stop.
 // Only places and seasons go here: never hotels, flights or exact dates.
 //
-// Add a city:  add it to `places` (name, country, lat, lon), then put its id in a trip's `stops`.
-// Add a trip:  copy a block in `trips`, give it a new id, season label and color.
-// Photos (next step): add `photo: './file.jpg'` to a place once photos are ready.
+// Add a city:   add it to `places` with a `view` (what the window shows) and optional `marks`.
+// Add a trip:   copy a block in `trips`; list its stops in order with a one-line note each.
+// Your story:   replace any `note` with your own line. Keep it to one sentence.
+// Photos:       later, add `photo: 'file.jpg'` to a stop (file goes in public/places/).
+//
+// view:  'city' | 'coast' | 'hill' | 'alps'
+// marks: extra things that roll past the window:
+//        'lake' 'dome' 'spires' 'eiffel' 'vesuvius' 'fortress' 'abbey' 'castle' 'jet' 'church' 'chalets'
 
-export type Place = { name: string; country: string; lat: number; lon: number; note?: string };
+export type View = 'city' | 'coast' | 'hill' | 'alps';
+export type Mark = 'lake' | 'dome' | 'spires' | 'eiffel' | 'vesuvius' | 'fortress' | 'abbey' | 'castle' | 'jet' | 'church' | 'chalets';
+export type Place = { name: string; country: string; view: View; marks?: Mark[] };
 
 export const places: Record<string, Place> = {
   // Italy
-  rome: { name: 'Rome', country: 'Italy', lat: 41.9028, lon: 12.4964 },
-  tivoli: { name: 'Tivoli', country: 'Italy', lat: 41.9631, lon: 12.798 },
-  naples: { name: 'Naples', country: 'Italy', lat: 40.8518, lon: 14.2681 },
-  pompeii: { name: 'Pompeii', country: 'Italy', lat: 40.7462, lon: 14.4989 },
-  sorrento: { name: 'Sorrento', country: 'Italy', lat: 40.6263, lon: 14.3758 },
-  amalfi: { name: 'Amalfi Coast', country: 'Italy', lat: 40.634, lon: 14.6027 },
-  ravello: { name: 'Ravello', country: 'Italy', lat: 40.6492, lon: 14.6118 },
-  capri: { name: 'Capri', country: 'Italy', lat: 40.5507, lon: 14.2429 },
-  florence: { name: 'Florence', country: 'Italy', lat: 43.7696, lon: 11.2558 },
-  milan: { name: 'Milan', country: 'Italy', lat: 45.4642, lon: 9.19 },
+  rome: { name: 'Rome', country: 'Italy', view: 'city', marks: ['dome'] },
+  tivoli: { name: 'Tivoli', country: 'Italy', view: 'hill' },
+  naples: { name: 'Naples', country: 'Italy', view: 'coast', marks: ['vesuvius'] },
+  pompeii: { name: 'Pompeii', country: 'Italy', view: 'hill', marks: ['vesuvius'] },
+  sorrento: { name: 'Sorrento', country: 'Italy', view: 'coast', marks: ['vesuvius'] },
+  amalfi: { name: 'Amalfi Coast', country: 'Italy', view: 'coast' },
+  ravello: { name: 'Ravello', country: 'Italy', view: 'hill' },
+  capri: { name: 'Capri', country: 'Italy', view: 'coast' },
+  florence: { name: 'Florence', country: 'Italy', view: 'city', marks: ['dome'] },
+  milan: { name: 'Milan', country: 'Italy', view: 'city', marks: ['spires'] },
   // Switzerland
-  iseltwald: { name: 'Iseltwald', country: 'Switzerland', lat: 46.7106, lon: 7.9636 },
-  blausee: { name: 'Blausee', country: 'Switzerland', lat: 46.5329, lon: 7.6655 },
-  interlaken: { name: 'Interlaken', country: 'Switzerland', lat: 46.6863, lon: 7.8632 },
-  grindelwald: { name: 'Grindelwald', country: 'Switzerland', lat: 46.6242, lon: 8.0414 },
-  jungfraujoch: { name: 'Jungfraujoch', country: 'Switzerland', lat: 46.5475, lon: 7.9853 },
-  zurich: { name: 'Zurich', country: 'Switzerland', lat: 47.3769, lon: 8.5417 },
-  aletsch: { name: 'Aletsch Glacier', country: 'Switzerland', lat: 46.3815, lon: 8.0262 },
-  gstaad: { name: 'Gstaad', country: 'Switzerland', lat: 46.475, lon: 7.2866 },
-  montreux: { name: 'Montreux', country: 'Switzerland', lat: 46.4312, lon: 6.9107 },
-  geneva: { name: 'Geneva', country: 'Switzerland', lat: 46.2044, lon: 6.1432 },
+  blausee: { name: 'Blausee', country: 'Switzerland', view: 'alps', marks: ['lake'] },
+  iseltwald: { name: 'Iseltwald', country: 'Switzerland', view: 'alps', marks: ['lake', 'chalets'] },
+  interlaken: { name: 'Interlaken', country: 'Switzerland', view: 'alps', marks: ['lake'] },
+  grindelwald: { name: 'Grindelwald', country: 'Switzerland', view: 'alps', marks: ['chalets'] },
+  jungfraujoch: { name: 'Jungfraujoch', country: 'Switzerland', view: 'alps' },
+  zurich: { name: 'Zurich', country: 'Switzerland', view: 'city', marks: ['lake', 'spires'] },
+  aletsch: { name: 'Aletsch Glacier', country: 'Switzerland', view: 'alps' },
+  gstaad: { name: 'Gstaad', country: 'Switzerland', view: 'alps', marks: ['chalets'] },
+  montreux: { name: 'Montreux', country: 'Switzerland', view: 'alps', marks: ['lake', 'castle'] },
+  geneva: { name: 'Geneva', country: 'Switzerland', view: 'city', marks: ['lake', 'jet'] },
   // France
-  paris: { name: 'Paris', country: 'France', lat: 48.8566, lon: 2.3522 },
-  msm: { name: 'Mont-Saint-Michel', country: 'France', lat: 48.6361, lon: -1.5115 },
-  rouen: { name: 'Rouen', country: 'France', lat: 49.4432, lon: 1.0999 },
-  deauville: { name: 'Deauville', country: 'France', lat: 49.36, lon: 0.0744 },
-  trouville: { name: 'Trouville-sur-Mer', country: 'France', lat: 49.3653, lon: 0.082 },
-  strasbourg: { name: 'Strasbourg', country: 'France', lat: 48.5734, lon: 7.7521 },
-  nice: { name: 'Nice', country: 'France', lat: 43.7102, lon: 7.262 },
-  menton: { name: 'Menton', country: 'France', lat: 43.7747, lon: 7.4975 },
-  eze: { name: 'Èze', country: 'France', lat: 43.7276, lon: 7.3614 },
-  cannes: { name: 'Cannes', country: 'France', lat: 43.5528, lon: 7.0174 },
-  portgrimaud: { name: 'Port Grimaud', country: 'France', lat: 43.2737, lon: 6.5793 },
-  sttropez: { name: 'Saint-Tropez', country: 'France', lat: 43.2727, lon: 6.6406 },
+  paris: { name: 'Paris', country: 'France', view: 'city', marks: ['eiffel'] },
+  msm: { name: 'Mont-Saint-Michel', country: 'France', view: 'coast', marks: ['abbey'] },
+  rouen: { name: 'Rouen', country: 'France', view: 'city', marks: ['spires'] },
+  deauville: { name: 'Deauville', country: 'France', view: 'coast' },
+  trouville: { name: 'Trouville-sur-Mer', country: 'France', view: 'coast' },
+  strasbourg: { name: 'Strasbourg', country: 'France', view: 'city', marks: ['spires'] },
+  nice: { name: 'Nice', country: 'France', view: 'coast' },
+  menton: { name: 'Menton', country: 'France', view: 'coast' },
+  eze: { name: 'Èze', country: 'France', view: 'hill' },
+  cannes: { name: 'Cannes', country: 'France', view: 'coast' },
+  portgrimaud: { name: 'Port Grimaud', country: 'France', view: 'coast' },
+  sttropez: { name: 'Saint-Tropez', country: 'France', view: 'coast' },
   // Monaco
-  monaco: { name: 'Monaco', country: 'Monaco', lat: 43.7384, lon: 7.4246 },
+  monaco: { name: 'Monaco', country: 'Monaco', view: 'coast' },
   // Spain
-  madrid: { name: 'Madrid', country: 'Spain', lat: 40.4168, lon: -3.7038 },
-  toledo: { name: 'Toledo', country: 'Spain', lat: 39.8628, lon: -4.0273 },
-  barcelona: { name: 'Barcelona', country: 'Spain', lat: 41.3874, lon: 2.1686 },
+  madrid: { name: 'Madrid', country: 'Spain', view: 'city' },
+  toledo: { name: 'Toledo', country: 'Spain', view: 'hill' },
+  barcelona: { name: 'Barcelona', country: 'Spain', view: 'city', marks: ['spires'] },
   // Germany
-  munich: { name: 'Munich', country: 'Germany', lat: 48.1351, lon: 11.582 },
+  munich: { name: 'Munich', country: 'Germany', view: 'city', marks: ['spires'] },
   // Austria
-  innsbruck: { name: 'Innsbruck', country: 'Austria', lat: 47.2692, lon: 11.4041 },
-  salzburg: { name: 'Salzburg', country: 'Austria', lat: 47.8095, lon: 13.055 },
-  hallstatt: { name: 'Hallstatt', country: 'Austria', lat: 47.5622, lon: 13.6493 },
+  innsbruck: { name: 'Innsbruck', country: 'Austria', view: 'alps' },
+  salzburg: { name: 'Salzburg', country: 'Austria', view: 'alps', marks: ['fortress'] },
+  hallstatt: { name: 'Hallstatt', country: 'Austria', view: 'alps', marks: ['lake', 'church'] },
 };
 
-export type Trip = { id: string; label: string; short: string; color: string; stops: string[]; upcoming?: string[] };
+export type Stop = { id: string; note: string; photo?: string };
+export type Trip = { id: string; label: string; short: string; season: 'winter' | 'summer'; color: string; stops: Stop[] };
 
 export const trips: Trip[] = [
   {
-    id: 'w2019', label: 'Winter 2019', short: 'Italy & Paris', color: 'var(--crema)',
-    stops: ['rome', 'tivoli', 'naples', 'pompeii', 'sorrento', 'amalfi', 'ravello', 'sorrento', 'capri', 'naples', 'florence', 'milan', 'paris'],
+    id: 'w2019', label: 'Winter 2019', short: 'Italy & Paris', season: 'winter', color: 'var(--crema)',
+    stops: [
+      { id: 'rome', note: "St. Peter's, the Colosseum and the Trevi Fountain." },
+      { id: 'tivoli', note: "Villa d'Este and its terraces of fountains." },
+      { id: 'pompeii', note: 'A Roman city, still standing under Vesuvius.' },
+      { id: 'sorrento', note: 'Our base on the cliffs above the bay.' },
+      { id: 'amalfi', note: 'Towns stacked on cliffs above the sea.' },
+      { id: 'ravello', note: 'Villa Cimbrone, high above the coast.' },
+      { id: 'capri', note: 'The Blue Grotto.' },
+      { id: 'naples', note: 'Castel Nuovo and Teatro San Carlo, by the bay.' },
+      { id: 'florence', note: 'The Duomo, Ponte Vecchio and the view from Piazzale Michelangelo.' },
+      { id: 'milan', note: 'The Duomo and the Galleria.' },
+      { id: 'paris', note: 'Christmas Day at Disneyland, then the Louvre and the Eiffel Tower.' },
+    ],
   },
   {
-    id: 's2023', label: 'Summer 2023', short: 'Alps & Normandy', color: 'var(--line-chi)',
-    stops: ['milan', 'blausee', 'iseltwald', 'interlaken', 'grindelwald', 'jungfraujoch', 'interlaken', 'zurich', 'paris', 'msm', 'rouen', 'paris'],
+    id: 's2023', label: 'Summer 2023', short: 'Alps & Normandy', season: 'summer', color: 'var(--line-chi)',
+    stops: [
+      { id: 'milan', note: 'Landing day, and cafés around the Duomo.' },
+      { id: 'blausee', note: 'A small lake, famously clear and blue.' },
+      { id: 'iseltwald', note: 'The lakeside pier from Crash Landing on You.' },
+      { id: 'interlaken', note: 'A town between two lakes, under the Jungfrau.' },
+      { id: 'grindelwald', note: 'Where the train up the mountain starts.' },
+      { id: 'jungfraujoch', note: 'Snow in June, at the highest railway station in Europe.' },
+      { id: 'zurich', note: 'Old Town, the Grossmünster and the lake.' },
+      { id: 'paris', note: 'A family photoshoot, then Saint-Honoré.' },
+      { id: 'msm', note: 'An abbey on a rock that the tide surrounds.' },
+      { id: 'rouen', note: "A night in Normandy's old capital." },
+    ],
   },
   {
-    id: 'w2025', label: 'Winter 2025–26', short: 'Spain & the Riviera', color: 'var(--accent)',
-    stops: ['madrid', 'toledo', 'madrid', 'barcelona', 'nice', 'menton', 'eze', 'nice', 'monaco', 'cannes', 'nice', 'portgrimaud', 'sttropez', 'nice', 'paris', 'strasbourg', 'paris'],
+    id: 'w2025', label: 'Winter 2025–26', short: 'Spain & the Riviera', season: 'winter', color: 'var(--accent)',
+    stops: [
+      { id: 'madrid', note: 'Puerta del Sol, Plaza Mayor and the Temple of Debod.' },
+      { id: 'toledo', note: "Spain's old capital, on a hill above the river." },
+      { id: 'barcelona', note: 'Sagrada Família and the old squares.' },
+      { id: 'nice', note: 'Our base on the Riviera.' },
+      { id: 'menton', note: 'The old town and coffee by the sea.' },
+      { id: 'eze', note: 'A stone village with a garden above the sea.' },
+      { id: 'monaco', note: 'The palace, the cathedral and Monte Carlo.' },
+      { id: 'cannes', note: 'The film-festival beachfront.' },
+      { id: 'portgrimaud', note: 'A village with canals instead of streets.' },
+      { id: 'sttropez', note: 'Yachts in the old port.' },
+      { id: 'paris', note: 'A dinner cruise on the Seine, and New Year in Paris.' },
+      { id: 'strasbourg', note: 'Old Town, the cathedral and Teddy Bear Street.' },
+    ],
   },
   {
-    id: 'w2026', label: 'Winter 2026–27', short: 'Bavaria, Austria & Swiss Alps', color: 'var(--line-nyc)',
-    stops: ['munich', 'innsbruck', 'salzburg', 'hallstatt', 'salzburg', 'interlaken', 'aletsch', 'interlaken', 'gstaad', 'interlaken', 'montreux', 'interlaken', 'geneva', 'paris', 'rouen', 'deauville', 'trouville', 'paris'],
+    id: 'w2026', label: 'Winter 2026–27', short: 'Bavaria, Austria & the Swiss Alps', season: 'winter', color: 'var(--line-nyc)',
+    stops: [
+      { id: 'munich', note: 'A free day of bakeries, coffee and the Christmas market.' },
+      { id: 'innsbruck', note: 'The Golden Roof, with the Alps right behind it.' },
+      { id: 'salzburg', note: "Mozart's birthplace and the Christmas market at Domplatz." },
+      { id: 'hallstatt', note: 'A salt mine, a skywalk and the lake.' },
+      { id: 'interlaken', note: 'Back again, this time in snow.' },
+      { id: 'aletsch', note: 'The largest glacier in the Alps, from Moosfluh.' },
+      { id: 'gstaad', note: 'A town of chalets and boutiques.' },
+      { id: 'montreux', note: 'Château de Chillon and the Freddie Mercury statue.' },
+      { id: 'geneva', note: "The Jet d'Eau and Noël au Quai." },
+      { id: 'paris', note: 'Back in Paris.' },
+      { id: 'rouen', note: 'Back in Normandy.' },
+      { id: 'deauville', note: 'Beaches and boardwalks on the Normandy coast.' },
+      { id: 'trouville', note: 'The fishing port next door.' },
+    ],
   },
 ];
