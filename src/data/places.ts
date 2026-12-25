@@ -3,7 +3,6 @@
 //
 // Add a city:  add it to `places` (name, country, lat, lon), then put its id in a trip's `stops`.
 // Add a trip:  copy a block in `trips`, give it a new id, season label and color.
-// Upcoming:    put a stop's id in `upcoming` until you've actually been. Delete it once you have.
 // Photos (next step): add `photo: './file.jpg'` to a place once photos are ready.
 
 export type Place = { name: string; country: string; lat: number; lon: number; note?: string };
@@ -76,6 +75,5 @@ export const trips: Trip[] = [
   {
     id: 'w2026', label: 'Winter 2026–27', short: 'Bavaria, Austria & Swiss Alps', color: 'var(--line-nyc)',
     stops: ['munich', 'innsbruck', 'salzburg', 'hallstatt', 'salzburg', 'interlaken', 'aletsch', 'interlaken', 'gstaad', 'interlaken', 'montreux', 'interlaken', 'geneva', 'paris', 'rouen', 'deauville', 'trouville', 'paris'],
-    upcoming: ['geneva', 'rouen', 'deauville', 'trouville'],
   },
 ];
