@@ -1,0 +1,202 @@
+---
+// Places map. Everything is drawn at build time (no map tiles, no tracking);
+// the small script at the bottom only handles the trip filter and the city cards.
+import Base from '../layouts/Base.astro';
+import { places, trips } from '../data/places';
+import { geoConicConformal, geoPath } from 'd3-geo';
+import { feature } from 'topojson-client';
+import world from 'world-atlas/countries-50m.json';
+
+const W = 1000, H = 760;
+// Frame the map on the region we've travelled, with some breathing room
+const frame = {
+  type: 'Feature', properties: {},
+  geometry: { type: 'MultiPoint', coordinates: Object.values(places).map((p) => [p.lon, p.lat]) },
+};
+const projection = geoConicConformal().rotate([-6, 0]).parallels([40, 50])
+  .fitExtent([[70, 50], [W - 70, H - 40]], frame as any).clipExtent([[0, 0], [W, H]]);
+const path = geoPath(projection).digits(1);
+
+const countries = (feature(world as any, (world as any).objects.countries) as any).features
+  .map((f: any) => path(f)).filter((d: string | null) => d && d.length > 0);
+
+// Per-place: which trips visited it (upcoming stops don't count yet)
+const visits: Record<string, string[]> = {};
+const upcomingIds = new Set<string>();
+for (const t of trips) {
+  for (const id of t.stops) {
+    if (t.upcoming?.includes(id)) { if (!(visits[id] ?? []).length) upcomingIds.add(id); continue; }
+    (visits[id] ??= []).includes(t.id) || visits[id].push(t.id);
+    upcomingIds.delete(id);
+  }
+}
+const visited = Object.keys(visits).filter((id) => visits[id].length);
+const countryCount = new Set(visited.map((id) => places[id].country)).size;
+const top = [...visited].sort((a, b) => visits[b].length - visits[a].length)[0];
+
+const xy = (id: string) => projection([places[id].lon, places[id].lat])!.map((n) => +n.toFixed(1));
+const tripPaths = trips.map((t) => ({
+  ...t,
+  d: t.stops.map((id, i) => `${i ? 'L' : 'M'}${xy(id).join(',')}`).join(''),
+}));
+
+// Labels: cities we've been to more than once, plus a few anchors
+const anchors = new Set(['rome', 'naples', 'florence', 'milan', 'paris', 'madrid', 'barcelona', 'nice', 'munich', 'salzburg', 'zurich', 'geneva', 'interlaken', 'strasbourg', 'msm', 'innsbruck']);
+const left = new Set(['geneva', 'msm', 'madrid', 'zurich', 'interlaken', 'rome', 'naples']);
+const dots = [...new Set(trips.flatMap((t) => t.stops))].map((id) => {
+  const [x, y] = xy(id), v = visits[id] ?? [];
+  return {
+    id, x, y, n: v.length, up: !v.length, ...places[id],
+    label: anchors.has(id) || v.length > 1,
+    side: left.has(id) ? 'end' : 'start',
+    trips: [...v, ...trips.filter((t) => t.upcoming?.includes(id) && !v.includes(t.id)).map((t) => t.id)],
+  };
+}).sort((a, b) => a.n - b.n);
+const tripById = Object.fromEntries(trips.map((t) => [t.id, t]));
+const cardData = Object.fromEntries(dots.map((d) => [d.id, {
+  name: d.name, country: d.country,
+  trips: d.trips.map((id) => ({ label: tripById[id].label, color: tripById[id].color, next: !visits[d.id]?.includes(id) })),
+}]));
+// Ordered unique stops per trip, for the list
+const tripLists = trips.map((t) => ({ ...t, list: [...new Set(t.stops)] }));
+---
+<Base title="Places" description="Every city I've been to in Europe, one route per family trip.">
+  <section class="wrap intro">
+    <p class="label"><a href="/off-the-clock">Off the clock</a> · Places</p>
+    <h1>Europe, one winter at a time</h1>
+    <p class="lede">My family's school-break trips, mapped: three Christmases, one summer, and Paris every single time.</p>
+    <div class="stats">
+      <div><span class="num">{visited.length}</span><span class="label">places</span></div>
+      <div><span class="num">{countryCount}</span><span class="label">countries</span></div>
+      <div><span class="num">{trips.length}</span><span class="label">trips</span></div>
+      <div><span class="num">×{visits[top].length}</span><span class="label">{places[top].name}</span></div>
+    </div>
+  </section>
+
+  <section class="wrap mapwrap">
+    <div class="chips" role="group" aria-label="Show trip">
+      <button type="button" class="tc on" data-trip="all" aria-pressed="true">All trips</button>
+      {trips.map((t) => (
+        <button type="button" class="tc" data-trip={t.id} aria-pressed="false" style={`--c:${t.color}`}>
+          <span class="dot" aria-hidden="true"></span>{t.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="pan" id="pan"><div class="map" id="map" data-trip="all">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Map of ${visited.length} places in ${countryCount} countries across ${trips.length} trips`}>
+        <g class="land">{countries.map((d: string) => <path d={d} />)}</g>
+        <g class="routes">
+          {tripPaths.map((t) => <path d={t.d} data-trip={t.id} style={`--c:${t.color}`} />)}
+        </g>
+        <g class="dots">
+          {dots.map((d) => (
+            <g class={`pl${d.up ? ' up' : ''}`} data-id={d.id} data-trips={d.trips.join(' ')} tabindex="0" role="button" aria-label={`${d.name}, ${d.country}`} transform={`translate(${d.x} ${d.y})`}>
+              <circle r={d.up ? 4.5 : 4 + d.n * 2.2} />
+              {d.label && <text x={d.side === 'end' ? -10 - d.n * 2 : 10 + d.n * 2} y="4" text-anchor={d.side}>{d.name}</text>}
+            </g>
+          ))}
+        </g>
+      </svg>
+      <div class="card pop" id="pop" hidden>
+        <button type="button" class="x" aria-label="Close">×</button>
+        <p class="label" id="pop-c"></p>
+        <h3 id="pop-n"></h3>
+        <ul id="pop-t"></ul>
+      </div>
+    </div></div>
+    <p class="hint">Tap a dot for when I went. On a phone, swipe the map sideways. Bigger dots, more visits. Hollow dots: coming up on this trip.</p>
+  </section>
+
+  <section class="wrap trips">
+    {tripLists.map((t) => (
+      <div class="card trip" style={`--c:${t.color}`}>
+        <p class="label"><span class="dot" aria-hidden="true"></span>{t.label}</p>
+        <h3>{t.short}</h3>
+        <p class="stops">
+          {t.list.map((id, i) => (
+            <span class={t.upcoming?.includes(id) ? 'next' : ''}>{places[id].name}{i < t.list.length - 1 ? ' · ' : ''}</span>
+          ))}
+        </p>
+      </div>
+    ))}
+  </section>
+</Base>
+
+<script is:inline define:vars={{ cardData }}>
+{
+  const map = document.getElementById('map');
+  const pop = document.getElementById('pop');
+  const chips = document.querySelectorAll('.tc');
+  const show = (trip) => {
+    map.dataset.trip = trip;
+    chips.forEach((c) => { const on = c.dataset.trip === trip; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
+    map.querySelectorAll('.routes path').forEach((p) => p.classList.toggle('off', trip !== 'all' && p.dataset.trip !== trip));
+    map.querySelectorAll('.pl').forEach((g) => g.classList.toggle('off', trip !== 'all' && !g.dataset.trips.split(' ').includes(trip)));
+  };
+  chips.forEach((c) => c.addEventListener('click', () => show(c.dataset.trip)));
+  const pan = document.getElementById('pan');
+  if (pan.scrollWidth > pan.clientWidth) pan.scrollLeft = (pan.scrollWidth - pan.clientWidth) * 0.45;
+  const open = (g) => {
+    const d = cardData[g.dataset.id];
+    document.getElementById('pop-n').textContent = d.name;
+    document.getElementById('pop-c').textContent = d.country;
+    const ul = document.getElementById('pop-t'); ul.replaceChildren();
+    d.trips.forEach((t) => {
+      const li = document.createElement('li'); li.style.setProperty('--c', t.color);
+      li.textContent = t.label + (t.next ? ' (coming up)' : ''); ul.append(li);
+    });
+    const r = g.getBoundingClientRect(), m = map.getBoundingClientRect();
+    pop.hidden = false;
+    const x = Math.min(Math.max(r.left - m.left + r.width / 2 - pop.offsetWidth / 2, 8), m.width - pop.offsetWidth - 8);
+    const y = r.top - m.top - pop.offsetHeight - 10;
+    pop.style.left = x + 'px'; pop.style.top = (y < 8 ? r.bottom - m.top + 10 : y) + 'px';
+  };
+  map.querySelectorAll('.pl').forEach((g) => {
+    g.addEventListener('click', (e) => { e.stopPropagation(); open(g); });
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(g); } });
+  });
+  pop.querySelector('.x').addEventListener('click', () => { pop.hidden = true; });
+  document.addEventListener('click', (e) => { if (!pop.contains(e.target)) pop.hidden = true; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') pop.hidden = true; });
+}
+</script>
+
+<style>
+  .intro { padding-top: clamp(40px, 8vw, 88px); padding-bottom: 8px; }
+  .intro .label a { color: inherit; }
+  .stats { display: flex; gap: clamp(24px, 6vw, 64px); flex-wrap: wrap; margin-top: 28px; }
+  .stats div { display: flex; flex-direction: column; }
+  .num { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1; color: var(--accent); }
+  .mapwrap { padding-top: 28px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tc { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: .9rem; cursor: pointer; }
+  .tc.on { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--accent)); display: inline-block; flex: none; }
+  .map { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .map svg { display: block; width: 100%; height: auto; }
+  .land path { fill: color-mix(in srgb, var(--line) 55%, var(--bg)); stroke: var(--surface); stroke-width: 1; }
+  .routes path { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; opacity: .85; transition: opacity .25s; }
+  .routes path.off { opacity: .06; }
+  .pl { cursor: pointer; outline: none; transition: opacity .25s; }
+  .pl circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+  .pl.up circle { fill: var(--surface); stroke: var(--ink-soft); stroke-dasharray: 2 2; }
+  .pl text { font-family: var(--font-body); font-size: 15px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+  .pl:hover circle, .pl:focus-visible circle { stroke: var(--ink); stroke-width: 2.5; }
+  .pl.off { opacity: .12; }
+  .pop { position: absolute; width: 220px; padding: 14px 16px; box-shadow: 0 8px 24px rgb(0 0 0 / .12); z-index: 2; }
+  .pop h3 { margin: 2px 0 8px; font-size: 1.2rem; }
+  .pop ul { list-style: none; margin: 0; padding: 0; font-size: .9rem; }
+  .pop li { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+  .pop li::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .x { position: absolute; right: 6px; top: 4px; border: 0; background: none; font-size: 1.3rem; color: var(--ink-soft); cursor: pointer; width: 32px; height: 32px; }
+  .pan { overflow-x: auto; border-radius: var(--radius); }
+  @media (max-width: 720px) { .map { width: 720px; } .hint { font-size: .8rem; } }
+  .hint { font-size: .85rem; color: var(--ink-soft); margin: 10px 0 0; }
+  .trips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; padding-top: 32px; padding-bottom: 72px; }
+  .trip { border-top: 4px solid var(--c); }
+  .trip .label { display: flex; align-items: center; gap: 8px; }
+  .trip h3 { margin: 6px 0 8px; font-size: 1.25rem; }
+  .stops { margin: 0; color: var(--ink-soft); font-size: .95rem; line-height: 1.7; }
+  .stops .next { opacity: .6; font-style: italic; }
+</style>
