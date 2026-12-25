@@ -35,10 +35,6 @@ const countryCount = new Set(visited.map((id) => places[id].country)).size;
 const top = [...visited].sort((a, b) => visits[b].length - visits[a].length)[0];
 
 const xy = (id: string) => projection([places[id].lon, places[id].lat])!.map((n) => +n.toFixed(1));
-const tripPaths = trips.map((t) => ({
-  ...t,
-  d: t.stops.map((id, i) => `${i ? 'L' : 'M'}${xy(id).join(',')}`).join(''),
-}));
 
 // Labels: cities we've been to more than once, plus a few anchors
 const anchors = new Set(['rome', 'naples', 'florence', 'milan', 'paris', 'madrid', 'barcelona', 'nice', 'munich', 'salzburg', 'zurich', 'geneva', 'interlaken', 'strasbourg', 'msm', 'innsbruck']);
@@ -86,14 +82,11 @@ const tripLists = trips.map((t) => ({ ...t, list: [...new Set(t.stops)] }));
     <div class="pan" id="pan"><div class="map" id="map" data-trip="all">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Map of ${visited.length} places in ${countryCount} countries across ${trips.length} trips`}>
         <g class="land">{countries.map((d: string) => <path d={d} />)}</g>
-        <g class="routes">
-          {tripPaths.map((t) => <path d={t.d} data-trip={t.id} style={`--c:${t.color}`} />)}
-        </g>
         <g class="dots">
           {dots.map((d) => (
             <g class={`pl${d.up ? ' up' : ''}`} data-id={d.id} data-trips={d.trips.join(' ')} tabindex="0" role="button" aria-label={`${d.name}, ${d.country}`} transform={`translate(${d.x} ${d.y})`}>
               <circle r={d.up ? 4.5 : 4 + d.n * 2.2} />
-              {d.label && <text x={d.side === 'end' ? -10 - d.n * 2 : 10 + d.n * 2} y="4" text-anchor={d.side}>{d.name}</text>}
+              <text class={d.label ? '' : 'minor'} x={d.side === 'end' ? -10 - d.n * 2 : 10 + d.n * 2} y="4" text-anchor={d.side}>{d.name}</text>
             </g>
           ))}
         </g>
@@ -105,7 +98,7 @@ const tripLists = trips.map((t) => ({ ...t, list: [...new Set(t.stops)] }));
         <ul id="pop-t"></ul>
       </div>
     </div></div>
-    <p class="hint">Tap a dot for when I went. On a phone, swipe the map sideways. Bigger dots, more visits.</p>
+    <p class="hint">Pick a trip to see its stops. Tap a dot for when I went. On a phone, swipe the map sideways. Bigger dots, more visits.</p>
   </section>
 
   <section class="wrap trips">
@@ -131,7 +124,8 @@ const tripLists = trips.map((t) => ({ ...t, list: [...new Set(t.stops)] }));
   const show = (trip) => {
     map.dataset.trip = trip;
     chips.forEach((c) => { const on = c.dataset.trip === trip; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
-    map.querySelectorAll('.routes path').forEach((p) => p.classList.toggle('off', trip !== 'all' && p.dataset.trip !== trip));
+    const t = [...chips].find((c) => c.dataset.trip === trip);
+    map.style.setProperty('--sel', trip === 'all' ? 'var(--accent)' : getComputedStyle(t).getPropertyValue('--c'));
     map.querySelectorAll('.pl').forEach((g) => g.classList.toggle('off', trip !== 'all' && !g.dataset.trips.split(' ').includes(trip)));
   };
   chips.forEach((c) => c.addEventListener('click', () => show(c.dataset.trip)));
@@ -176,14 +170,13 @@ const tripLists = trips.map((t) => ({ ...t, list: [...new Set(t.stops)] }));
   .map { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
   .map svg { display: block; width: 100%; height: auto; }
   .land path { fill: color-mix(in srgb, var(--line) 55%, var(--bg)); stroke: var(--surface); stroke-width: 1; }
-  .routes path { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; opacity: .85; transition: opacity .25s; }
-  .routes path.off { opacity: .06; }
   .pl { cursor: pointer; outline: none; transition: opacity .25s; }
-  .pl circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+  .pl circle { fill: var(--sel, var(--accent)); transition: fill .25s; stroke: var(--surface); stroke-width: 2; }
   .pl.up circle { fill: var(--surface); stroke: var(--ink-soft); stroke-dasharray: 2 2; }
   .pl text { font-family: var(--font-body); font-size: 15px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
   .pl:hover circle, .pl:focus-visible circle { stroke: var(--ink); stroke-width: 2.5; }
   .pl.off { opacity: .12; }
+  .pl text.minor { display: none; }
   .pop { position: absolute; width: 220px; padding: 14px 16px; box-shadow: 0 8px 24px rgb(0 0 0 / .12); z-index: 2; }
   .pop h3 { margin: 2px 0 8px; font-size: 1.2rem; }
   .pop ul { list-style: none; margin: 0; padding: 0; font-size: .9rem; }
