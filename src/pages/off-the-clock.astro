@@ -65,10 +65,10 @@ const favorites = food.favorites
       )}
       <div class="sheet reveal" hidden={photos.length === 0}>
         {photos.map((p, i) => (
-          <button class="frame" type="button" data-full={p.full} data-cap={`${p.data.caption} · ${p.data.place}, ${p.data.year}`}>
+          <button class="frame" type="button" data-full={p.full} data-cap={[p.data.caption, [p.data.place, p.data.year].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}>
             <Image src={p.data.image} alt={p.data.caption} width={640} />
             <span class="fno">{String(i + 1).padStart(2, '0')}A</span>
-            <span class="where">{p.data.place} · {p.data.year}</span>
+            {(p.data.place || p.data.year) && <span class="where">{[p.data.place, p.data.year].filter(Boolean).join(' · ')}</span>}
           </button>
         ))}
       </div>

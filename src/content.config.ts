@@ -30,8 +30,8 @@ const photos = defineCollection({
     z.object({
       image: image(),
       caption: z.string(),
-      place: z.string(),
-      year: z.string(),
+      place: z.string().optional(),
+      year: z.string().optional(),
     }),
 });
 

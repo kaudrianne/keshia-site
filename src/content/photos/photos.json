@@ -1,1 +1,47 @@
-[]
+[
+  {
+    "id": "01",
+    "image": "./trumpet.jpg",
+    "caption": "A trumpet on the subway platform"
+  },
+  {
+    "id": "02",
+    "image": "./lunch-rush.jpg",
+    "caption": "Lunch at the nasi campur counter"
+  },
+  {
+    "id": "03",
+    "image": "./beam-of-light.jpg",
+    "caption": "Strangers in a beam of light"
+  },
+  {
+    "id": "04",
+    "image": "./sunset-pier.jpg",
+    "caption": "The pier lights up at sunset"
+  },
+  {
+    "id": "05",
+    "image": "./dough.jpg",
+    "caption": "Rolling dough, one ball at a time"
+  },
+  {
+    "id": "06",
+    "image": "./window-sea.jpg",
+    "caption": "The ocean through a window slit"
+  },
+  {
+    "id": "07",
+    "image": "./noodle-stall.jpg",
+    "caption": "Behind the counter of a noodle stall"
+  },
+  {
+    "id": "08",
+    "image": "./autumn-road.jpg",
+    "caption": "A road through autumn"
+  },
+  {
+    "id": "09",
+    "image": "./city-lights.jpg",
+    "caption": "City lights, moving"
+  }
+]
