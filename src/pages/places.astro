@@ -32,7 +32,6 @@ for (const t of trips) {
 }
 const visited = Object.keys(visits).filter((id) => visits[id].length);
 const countryCount = new Set(visited.map((id) => places[id].country)).size;
-const top = [...visited].sort((a, b) => visits[b].length - visits[a].length)[0];
 
 const xy = (id: string) => projection([places[id].lon, places[id].lat])!.map((n) => +n.toFixed(1));
 
@@ -65,7 +64,6 @@ const tripLists = trips.map((t) => ({ ...t, list: [...new Set(t.stops)] }));
       <div><span class="num">{visited.length}</span><span class="label">places</span></div>
       <div><span class="num">{countryCount}</span><span class="label">countries</span></div>
       <div><span class="num">{trips.length}</span><span class="label">trips</span></div>
-      <div><span class="num">×{visits[top].length}</span><span class="label">{places[top].name}</span></div>
     </div>
   </section>
 
@@ -85,8 +83,8 @@ const tripLists = trips.map((t) => ({ ...t, list: [...new Set(t.stops)] }));
         <g class="dots">
           {dots.map((d) => (
             <g class={`pl${d.up ? ' up' : ''}`} data-id={d.id} data-trips={d.trips.join(' ')} tabindex="0" role="button" aria-label={`${d.name}, ${d.country}`} transform={`translate(${d.x} ${d.y})`}>
-              <circle r={d.up ? 4.5 : 4 + d.n * 2.2} />
-              <text class={d.label ? '' : 'minor'} x={d.side === 'end' ? -10 - d.n * 2 : 10 + d.n * 2} y="4" text-anchor={d.side}>{d.name}</text>
+              <circle r="6" />
+              <text class={d.label ? '' : 'minor'} x={d.side === 'end' ? -11 : 11} y="4" text-anchor={d.side}>{d.name}</text>
             </g>
           ))}
         </g>
@@ -98,7 +96,7 @@ const tripLists = trips.map((t) => ({ ...t, list: [...new Set(t.stops)] }));
         <ul id="pop-t"></ul>
       </div>
     </div></div>
-    <p class="hint">Pick a trip to see its stops. Tap a dot for when I went. On a phone, swipe the map sideways. Bigger dots, more visits.</p>
+    <p class="hint">Pick a trip to see its stops. Tap a dot for when I went. On a phone, swipe the map sideways.</p>
   </section>
 
   <section class="wrap trips">
