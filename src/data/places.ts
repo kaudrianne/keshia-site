@@ -120,9 +120,9 @@ export const trips: Trip[] = [
     id: 'w2026', label: 'Winter 2026–27', short: 'Bavaria, Austria & the Swiss Alps', season: 'winter', color: 'var(--line-nyc)',
     stops: [
       { id: 'munich', note: 'A free day of bakeries, coffee and the Christmas market.' },
-      { id: 'innsbruck', note: 'The Golden Roof, with the Alps right behind it.' },
+      { id: 'innsbruck', note: 'The Golden Roof, with the Alps right behind it.', photo: 'innsbruck.jpg' },
       { id: 'salzburg', note: "Mozart's birthplace and the Christmas market at Domplatz." },
-      { id: 'hallstatt', note: 'A salt mine, a skywalk and the lake.' },
+      { id: 'hallstatt', note: 'A salt mine, a skywalk and the lake.', photo: 'hallstatt.jpg' },
       { id: 'interlaken', note: 'Back again, this time in snow.' },
       { id: 'aletsch', note: 'The largest glacier in the Alps, from Moosfluh.' },
       { id: 'gstaad', note: 'A town of chalets and boutiques.' },

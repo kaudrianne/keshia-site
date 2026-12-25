@@ -134,7 +134,7 @@ const first = stopsFlat[0], fp = places[first.id];
                 <p class="label">{p.country}</p>
                 <h3>{p.name}</h3>
                 <p class="note">{s.note}</p>
-                {s.photo && <img src={`/places/${s.photo}`} alt={`${p.name}, ${t.label}`} loading="lazy" />}
+                {s.photo && <img src={`/places/${s.photo}`} alt={`${p.name}, ${t.label}`} loading="lazy" width="1600" height="1066" />}
               </li>
             );
           })}
